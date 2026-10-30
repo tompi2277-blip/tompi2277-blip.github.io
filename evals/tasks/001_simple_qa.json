@@ -1,0 +1,13 @@
+{
+  "id": "001_simple_qa",
+  "type": "qa",
+  "description": "純知識性問題：不應呼叫任何工具，直接回答",
+  "prompt": "What is Python's datetime module used for?",
+  "max_steps": 1,
+  "conditions": [
+    {"type": "keyword_contains", "value": "datetime"},
+    {"type": "keyword_contains", "value": "date"},
+    {"type": "no_tool_call"}
+  ],
+  "tags": ["qa", "basic", "no-tool"]
+}

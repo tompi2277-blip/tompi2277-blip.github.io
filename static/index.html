@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoAgent Pro v2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0a0b;
+    --surface:   #161618;
+    --border:    #2a2a2d;
+    --border2:   #3d3d42;
+    --text:      #f2f2f3;
+    --text2:     #b8b8bd;
+    --text3:     #7d7d85;
+    --accent:    #f2f2f3;
+    --accent2:   #9a9aa0;
+    --green:     #2d7a4f;
+    --red:       #c0392b;
+    --orange:    #d4680a;
+    --blue:      #2563b0;
+    --radius:    12px;
+    --radius-sm: 8px;
+    --shadow:    0 1px 3px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,.5);
+    --sidebar-w: 280px;
+    --font:      'DM Sans', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+    --mono:      'DM Mono', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow-y: auto;
+    transition: width .25s ease;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bg);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .logo-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.3px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-left: 42px;
+  }
+
+  .sidebar-section {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .conv-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.3;
+    transition: background .15s;
+  }
+  .conv-item:hover { background: var(--border); }
+  .conv-item.active { background: var(--border2); }
+  .conv-item .conv-topic { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .conv-item .conv-meta { font-size:10px; color:var(--text3); white-space:nowrap; }
+  .conv-item .conv-del {
+    opacity: 0;
+    width: 18px; height: 18px;
+    display:flex; align-items:center; justify-content:center;
+    border:none; background:transparent; cursor:pointer;
+    border-radius:4px; font-size:11px; color:var(--text3); flex-shrink:0;
+    transition: opacity .15s, background .15s;
+  }
+  .conv-item:hover .conv-del { opacity: .6; }
+  .conv-item .conv-del:hover { opacity:1; background: rgba(192,57,43,.25); color:var(--red); }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  /* Select */
+  select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a9aa0' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .model-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text2);
+    width: 100%;
+    font-family: var(--mono);
+  }
+
+  /* Reasoning UI */
+  #reasoning-ui { margin-top: 12px; }
+
+  .slider-wrap { position: relative; }
+  .effort-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 6px;
+  }
+
+  input[type=range] {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    appearance: none;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 0%), var(--border2) var(--pct, 0%));
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .toggle-label { font-size: 13px; color: var(--text2); }
+
+  .toggle {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--border2);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 3px;
+    left: 3px;
+    background: var(--text2);
+    border-radius: 50%;
+    transition: transform .2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  .toggle input:checked + .toggle-track { background: var(--accent); }
+  .toggle input:checked + .toggle-track::after { transform: translateX(16px); background: var(--bg); }
+
+  .toggle-status {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 6px;
+  }
+
+  /* Skills */
+  .skill-list { display: flex; flex-direction: column; gap: 4px; }
+  .skill-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+    padding: 4px 0;
+  }
+  .skill-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--border2);
+    flex-shrink: 0;
+  }
+
+  /* 統計面板 */
+  .stat-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    padding: 6px;
+    background: var(--bg);
+    border-radius: 4px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .stat-label { color: var(--text3); }
+  .stat-value { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* 模態對話框 */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal.active { display: flex; }
+  .modal-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body {
+    padding: 20px;
+  }
+  .modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: var(--text3);
+  }
+  .close-btn:hover { color: var(--text); }
+
+  /* Buttons */
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    border: 1px solid transparent;
+    width: 100%;
+  }
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border2);
+    color: var(--text2);
+  }
+  .btn-ghost:hover { background: var(--bg); border-color: var(--border2); color: var(--text); }
+
+  .btn-danger {
+    background: transparent;
+    border-color: rgba(220,80,60,.6);
+    color: var(--red);
+  }
+  .btn-danger:hover { background: rgba(192,57,43,.15); }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  /* ── Main ── */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Header */
+  #header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .header-info { display: flex; align-items: center; gap: 10px; }
+
+  /* Context 用量顯示 */
+  .ctx-bar-wrap {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--text2);
+  }
+  .ctx-bar {
+    width: 90px; height: 6px;
+    background: var(--border);
+    border-radius: 3px; overflow: hidden;
+  }
+  .ctx-bar-fill {
+    height: 100%; border-radius: 3px;
+    background: var(--green);
+    transition: width .5s ease, background .5s ease;
+  }
+  .ctx-bar-fill.warn  { background: var(--orange); }
+  .ctx-bar-fill.danger { background: #e54d4d; }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border2);
+    transition: background .3s;
+  }
+  .status-dot.active { background: var(--green); box-shadow: 0 0 0 3px rgba(45,122,79,.15); }
+  .status-dot.thinking { background: var(--orange); animation: pulse 1.2s ease-in-out infinite; }
+  .status-dot.danger { background: var(--red); box-shadow: 0 0 0 3px rgba(192,57,43,.2); animation: shake 0.4s ease-in-out infinite; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-1px); }
+    75% { transform: translateX(1px); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0px rgba(212,104,10,.4); }
+    50%       { box-shadow: 0 0 0 5px rgba(212,104,10,0); }
+  }
+
+  .header-model {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* Chat area */
+  #chat-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scroll-behavior: auto;
+  }
+
+  /* Empty state */
+  #empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text3);
+    text-align: center;
+    padding: 40px;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; opacity: .5; }
+  .empty-title { font-size: 15px; font-weight: 500; color: var(--text2); }
+  .empty-sub { font-size: 13px; max-width: 320px; }
+
+  /* Message */
+  .msg { display: flex; gap: 12px; max-width: 1000px; width: 100%; animation: fadeUp .2s ease; }
+  .msg.user { flex-direction: row-reverse; margin-left: auto; max-width: 800px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .msg.user .msg-avatar    { background: var(--accent); color: var(--bg); }
+  .msg.assistant .msg-avatar { background: var(--surface); border: 1px solid var(--border); }
+
+  .msg-body { display: flex; flex-direction: column; gap: 4px; max-width: calc(100% - 44px); min-width: 0; }
+
+  .msg-bubble {
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.65;
+    word-break: break-word;
+    min-width: 0;
+  }
+  .msg.user .msg-bubble {
+    background: var(--accent);
+    color: var(--bg);
+    border-bottom-right-radius: 4px;
+  }
+  .msg.assistant .msg-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+    box-shadow: var(--shadow);
+  }
+
+  .msg-bubble p        { margin: 0 0 .6em; }
+  .msg-bubble p:last-child { margin-bottom: 0; }
+  .msg-bubble code     { font-family: var(--mono); font-size: .88em; background: var(--bg); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--border); }
+  .msg-bubble pre      { background: #0d0d0f; color: #dcdcdf; padding: 14px; border-radius: var(--radius-sm); overflow-x: auto; margin: .6em 0; border: 1px solid var(--border); }
+  .msg-bubble pre code { background: none; border: none; color: inherit; padding: 0; font-size: .85em; }
+  
+  /* Table Container & Styling */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1em 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    scrollbar-width: thin;
+  }
+  /* 表格後緊貼標題/段落時保留呼吸空間 */
+  .table-wrap + h1, .table-wrap + h2, .table-wrap + h3 { margin-top: 1.2em; }
+  .table-wrap + p { margin-top: .8em; }
+  .msg-bubble table    { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 600px; font-size: 13px; border: none; margin: 0; }
+  .msg-bubble thead th { background: rgba(255,255,255,.04); border-bottom: 1px solid var(--border); font-weight: 600; text-align: left; padding: 10px 14px; color: var(--text); white-space: nowrap; }
+  .msg-bubble td       { border-bottom: 1px solid rgba(255,255,255,.05); padding: 10px 14px; text-align: left; vertical-align: top; color: var(--text2); line-height: 1.5; }
+  .msg-bubble tbody tr:last-child td { border-bottom: none; }
+  .msg-bubble tbody tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  .msg-bubble tbody tr:hover td { background: rgba(255,255,255,.045); }
+  .msg-bubble tbody td:first-child { color: var(--text); font-weight: 600; }
+  .msg-bubble ul, .msg-bubble ol { padding-left: 1.4em; margin: .6em 0; }
+  .msg-bubble li + li { margin-top: .35em; }
+  .msg-bubble strong   { font-weight: 600; }
+  .msg-bubble h1,.msg-bubble h2,.msg-bubble h3 { font-weight: 600; margin: 1.2em 0 .5em; }
+  .msg-bubble h1:first-child,.msg-bubble h2:first-child,.msg-bubble h3:first-child { margin-top: 0; }
+
+  .msg-time { font-size: 11px; color: var(--text3); padding: 0 4px; }
+  .msg.user .msg-time { text-align: right; }
+
+  /* Tool card */
+  .tool-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--text2);
+    animation: fadeUp .15s ease;
+    max-width: 800px;
+  }
+  .tool-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .tool-body { flex: 1; min-width: 0; }
+  .tool-name { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .tool-result { font-family: var(--mono); font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Thinking indicator */
+  .thinking-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--text2);
+    max-width: 240px;
+    box-shadow: var(--shadow);
+  }
+  .dots { display: flex; gap: 4px; }
+  .dots span {
+    width: 5px; height: 5px;
+    background: var(--text3);
+    border-radius: 50%;
+    animation: dot-bounce .9s ease-in-out infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: .15s; }
+  .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot-bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: .4; }
+    40%           { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* Error / info */
+  .msg-error {
+    padding: 10px 14px;
+    background: rgba(192,57,43,.14);
+    border: 1px solid rgba(220,80,60,.45);
+    border-radius: var(--radius-sm);
+    color: #ff8f80;
+    font-size: 13px;
+    max-width: 600px;
+  }
+  .msg-info {
+    padding: 8px 12px;
+    background: rgba(37,99,176,.14);
+    border: 1px solid rgba(96,165,250,.35);
+    border-radius: var(--radius-sm);
+    color: #7cb3ff;
+    font-size: 12px;
+  }
+  .msg-fallback {
+    padding: 8px 14px;
+    background: rgba(212,104,10,.14);
+    border: 1px solid rgba(212,104,10,.4);
+    border-radius: var(--radius-sm);
+    color: #e0a24e;
+    font-size: 12px;
+  }
+  .msg-fallback s { text-decoration-color: var(--red); }
+  .msg-fallback b { color: var(--green); }
+  .msg-fallback code {
+    background: rgba(255,255,255,.08);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+
+  /* Mission routing info */
+  .mission-routing {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 6px;
+    padding: 4px 8px;
+    background: var(--bg);
+    border-radius: 4px;
+  }
+  .mission-routing code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+  .routing-source {
+    color: var(--green);
+    font-weight: 500;
+    margin-left: 6px;
+  }
+  .routing-confidence {
+    color: var(--blue);
+    margin-left: 6px;
+  }
+
+  /* Input area */
+  #input-area {
+    padding: 16px 24px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    transition: border-color .15s, box-shadow .15s;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .input-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+  }
+
+  #msg-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--text);
+    resize: none;
+    outline: none;
+    max-height: 160px;
+    line-height: 1.6;
+    padding: 2px 0;
+  }
+  #msg-input::placeholder { color: var(--text3); }
+
+  #send-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity .15s, transform .1s;
+  }
+  #send-btn:hover   { opacity: .85; }
+  #send-btn:active  { transform: scale(.94); }
+  #send-btn:disabled { opacity: .35; cursor: not-allowed; }
+  #send-btn svg { color: var(--bg); }
+
+  #abort-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #e53e3e;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity .15s, transform .1s;
+  }
+  #abort-btn:hover  { opacity: .85; }
+  #abort-btn:active { transform: scale(.94); }
+  #abort-btn svg    { color: white; }
+
+  .input-hint { font-size: 11px; color: var(--text3); text-align: center; margin-top: 8px; max-width: 900px; margin-left: auto; margin-right: auto; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* Markdown rendered */
+  .rendered { }
+
+  /* Mission styles */
+  .mission-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .mission-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .mission-topic { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .mission-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .mission-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .type-badge { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+  .type-general { background: rgba(148,163,184,0.22); color: #aeb9c9; }
+  .type-news { background: rgba(52,211,153,0.18); color: #3dd59c; }
+  .type-research { background: rgba(167,139,250,0.18); color: #b09bfb; }
+  .type-analysis { background: rgba(96,165,250,0.18); color: #6eaefa; }
+  .type-log_scan { background: rgba(251,191,36,0.18); color: #fbc94a; }
+  .status-badge {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .status-enabled { background: rgba(46,122,79,.22); color: #63d69a; }
+  .status-disabled { background: rgba(192,57,43,.22); color: #ff8f80; }
+
+  @media (max-width: 640px) {
+    #sidebar { display: none; }
+    #chat-wrap { padding: 16px; }
+    #input-area { padding: 12px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-title">AutoAgent Pro v2</span>
+    </div>
+    <div class="logo-sub">基於模組化架構的資深 Agent 系統</div>
+  </div>
+
+  <!-- 連線模式 -->
+  <div class="sidebar-section">
+    <div class="section-label">連線模式</div>
+    <select id="mode-select">
+      <!-- 由 JS 從 providersInfo 動態生成 -->
+    </select>
+  </div>
+
+  <!-- 模型選擇 -->
+  <div class="sidebar-section" id="model-section">
+    <div class="section-label">核心模型</div>
+    <select id="model-select"><option>載入中...</option></select>
+  </div>
+
+
+  <!-- 動態 Provider 模型選擇 -->
+  <div class="sidebar-section" id="provider-model-section" style="display:none">
+    <div class="section-label">核心模型</div>
+    <select id="provider-model-select" onchange="updateConfig()">
+      <!-- 由 JS 動態載入 -->
+    </select>
+  </div>
+
+  <div class="sidebar-section" id="cloud-section" style="display:none">
+    <div class="section-label">核心模型</div>
+    <div class="model-badge" id="cloud-model-badge">✨ 載入中...</div>
+  </div>
+
+  <!-- 自主監控任務 -->
+  <div class="sidebar-section">
+    <div class="section-label">自主任務監控</div>
+    <div style="display:flex;gap:4px;flex-direction:column">
+      <button class="btn btn-ghost" style="background:var(--accent);color:var(--bg);border-color:var(--accent)" onclick="showNewMissionForm()">➕ 建立新任務</button>
+      <button class="btn btn-ghost" onclick="showMissionDashboard()">📋 任務儀表板</button>
+    </div>
+  </div>
+
+  <!-- 推理設定 -->
+  <div class="sidebar-section">
+    <div class="section-label">推理設定</div>
+    <div id="reasoning-ui">
+      <!-- 動態注入 -->
+    </div>
+  </div>
+
+  <!-- 今日命中統計 (搜尋快取) -->
+  <div class="sidebar-section">
+    <div class="section-label">今日命中</div>
+    <div class="stat-panel" id="search-cache-panel">
+      <div style="font-size:11px;color:var(--text3)">尚無統計數據</div>
+    </div>
+  </div>
+
+  <!-- 技能操作 -->
+  <div class="sidebar-section">
+    <div style="display:flex;gap:4px;flex-direction:column">
+      <button class="btn btn-ghost" onclick="showMemory()">🧠 查看長期記憶</button>
+    </div>
+  </div>
+
+  <!-- 對話歷史 -->
+  <div class="sidebar-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div class="section-label" style="margin:0">📋 對話歷史</div>
+      <button class="btn btn-ghost" onclick="loadConversationList()" style="width:auto;padding:2px 6px;font-size:10px" title="刷新">🔄</button>
+    </div>
+    <div id="conversation-list" style="display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto">
+      <div style="font-size:11px;color:var(--text3)">（載入中...）</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="sidebar-footer">
+    <button class="btn btn-ghost" onclick="clearChat()">🗑️ 清除對話</button>
+  </div>
+</aside>
+
+<!-- Main -->
+<main id="main">
+  <div id="header">
+    <div class="header-info">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text" style="font-size:13px;color:var(--text2)">就緒</span>
+    </div>
+    <!-- Context 用量顯示 -->
+    <div class="ctx-bar-wrap" id="ctx-bar-wrap" title="Context 使用量（模型上限 / 壓縮門檻）">
+      <span id="ctx-label" style="font-size:11px;letter-spacing:.3px">Context</span>
+      <div class="ctx-bar" style="position:relative;">
+        <div class="ctx-bar-fill" id="ctx-bar-fill" style="width:0%"></div>
+        <!-- 門檻標記會用 JavaScript 動態插入 -->
+      </div>
+      <span id="ctx-text" style="font-variant-numeric:tabular-nums;min-width:120px">-- / --</span>
+      <span id="ctx-badge" style="display:none;"></span>
+    </div>
+    <!-- VRAM 顯示 -->
+    <div class="ctx-bar-wrap" id="vram-bar-wrap" title="GPU VRAM 使用量" style="margin-left:8px;">
+      <span style="font-size:11px;letter-spacing:.3px">VRAM</span>
+      <div class="ctx-bar">
+        <div class="ctx-bar-fill" id="vram-bar-fill" style="width:0%"></div>
+      </div>
+      <span id="vram-text" style="font-variant-numeric:tabular-nums;min-width:80px">-- / --</span>
+    </div>
+    <span class="header-model" id="header-model"></span>
+  </div>
+
+  <div id="chat-wrap">
+    <div id="empty-state">
+      <div class="empty-icon">⚡</div>
+      <div class="empty-title">AutoAgent Pro v2</div>
+      <div class="empty-sub">輸入指令開始對話，AI 將自動選擇工具與技能執行任務</div>
+    </div>
+  </div>
+
+  <div id="input-area">
+    <div class="input-wrap">
+      <textarea id="msg-input" rows="1" placeholder="輸入指令... (Enter 送出，Shift+Enter 換行)"></textarea>
+      <button id="abort-btn" onclick="abortAgent()" title="強制停止 AI" style="display:none;">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+          <rect x="5" y="5" width="14" height="14" rx="2"/>
+        </svg>
+      </button>
+      <button id="send-btn" onclick="sendMessage()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+    <div class="input-hint">Enter 送出 · Shift+Enter 換行</div>
+  </div>
+</main>
+
+<!-- 模態對話框：會話分析 -->
+<div class="modal" id="analysis-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span>📊 會話分析</span>
+      <button class="close-btn" onclick="closeModal('analysis-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="analysis-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('analysis-modal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- 模態對話框：自主任務儀表板 -->
+<div class="modal" id="mission-dashboard-modal">
+  <div class="modal-content" style="max-width: 800px;">
+    <div class="modal-header">
+      <span>📋 自主任務儀表板</span>
+      <button class="close-btn" onclick="closeModal('mission-dashboard-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="mission-list-container">
+        <!-- 動態注入任務卡片 -->
+        <div style="text-align:center;padding:20px;color:var(--text3)">尚無監控任務</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('mission-dashboard-modal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 模態對話框：建立新任務 -->
+<div class="modal" id="new-mission-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span>➕ 建立新監控任務</span>
+      <button class="close-btn" onclick="closeModal('new-mission-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;font-weight:600">監控主題</label>
+          <input type="text" id="mission-topic" placeholder="如：美國伊朗戰爭動態" style="width:100%;padding:8px;border:1px solid var(--border2);border-radius:4px;">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;font-weight:600">具體要求</label>
+          <textarea id="mission-reqs" placeholder="如：追蹤主要外文媒體，每 30 分鐘做一次分析摘要與未來 24 小時預測。" style="width:100%;height:80px;padding:8px;border:1px solid var(--border2);border-radius:4px;resize:vertical;"></textarea>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1">
+            <label style="display:block;font-size:12px;margin-bottom:4px;font-weight:600">執行頻率</label>
+            <select id="mission-freq">
+              <option value="30" selected>每 30 分鐘</option>
+              <option value="60">每 1 小時</option>
+              <option value="120">每 2 小時</option>
+              <option value="360">每 6 小時</option>
+              <option value="720">每 12 小時</option>
+              <option value="1440">每 24 小時</option>
+              <option value="4320">每 3 天</option>
+              <option value="7200">每 5 天</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('new-mission-modal')">取消</button>
+      <button class="btn btn-ghost" style="background:var(--accent);color:var(--bg);border-color:var(--accent)" onclick="createMission()">建立並啟動</button>
+    </div>
+  </div>
+</div>
+
+<!-- 模態對話框：任務報告檢視 -->
+<div class="modal" id="report-view-modal" style="z-index: 1100;">
+  <div class="modal-content" style="max-width: 900px; height: 90vh;">
+    <div class="modal-header">
+      <span id="report-view-title">監控報告詳情</span>
+      <button class="close-btn" onclick="closeModal('report-view-modal')">✕</button>
+    </div>
+    <div class="modal-body" style="background:var(--bg);overflow-y:auto;height:calc(100% - 110px);">
+      <div id="report-view-content" class="msg-bubble rendered" style="background:var(--surface);color:var(--text);padding:30px;border-radius:var(--radius);max-width:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('report-view-modal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 模態對話框：長期記憶檢視 -->
+<div class="modal" id="memory-modal">
+  <div class="modal-content" style="max-width: 700px;">
+    <div class="modal-header">
+      <span>🧠 長期記憶檢視器</span>
+      <button class="close-btn" onclick="closeModal('memory-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="memory-content" style="max-height: 60vh; overflow-y: auto;">
+      <div style="text-align:center;padding:20px;color:var(--text3)">載入中...</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('memory-modal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Marked.js (簡易 Markdown 渲染) ──
+const md = (() => {
+  // 碎裂分隔行縫合（保守版）：模型偶爾把分隔行吐成多段碎行
+  //（如 `|------|-`、`---`、`--:| -`，其間還夾著空行），先拼回一條標準分隔行。
+  // 只在「`|` 表頭行緊鄰碎片」時動手；獨立 `---` 水平線、code block、一般文字一律不碰。
+  const _coalesceBrokenSeps = (lines) => {
+    const out = [];
+    const isFrag = l => l !== '' && /^[\s:|-]+$/.test(l);
+    const isFullSep = l => /^\|[\s:|-]+\|$/.test(l);
+    const headerCols = (l) => {
+      if (!/^\|.*\|/.test(l) || isFullSep(l) || l.startsWith('```')) return 0;
+      const cells = l.split('|').filter(c => c.trim() !== '');
+      return cells.length >= 2 ? cells.length : 0;
+    };
+    let i = 0;
+    while (i < lines.length) {
+      const t = lines[i].trim();
+      if (t.startsWith('```')) { out.push(lines[i]); i++; continue; }
+      const ncols = headerCols(t);
+      if (!ncols) { out.push(lines[i]); i++; continue; }
+      // 向前掃碎片（最多 20 行非空行；空行跳過不計；完整分隔行/資料列/文字即停）
+      let j = i + 1, seen = false, budget = 0;
+      while (j < lines.length && budget < 20) {
+        const s = lines[j].trim();
+        if (s === '') { j++; continue; }
+        budget++;
+        if (s.startsWith('```')) break;
+        if (isFullSep(s)) break;          // 完整分隔行：保留，後面正常流程處理
+        if (isFrag(s)) { seen = true; j++; continue; }
+        break;                            // 資料列/一般文字：停（不吃掉本行）
+      }
+      if (seen) {
+        out.push(lines[i]);
+        out.push('| ' + Array(ncols).fill('---').join(' | ') + ' |');
+        i = j;                            // 碎片＋其間空行一併丟棄
+      } else {
+        out.push(lines[i]);
+        i++;
+      }
+    }
+    return out;
+  };
+
+  // 表格正規化：確保表格格式完整（合併斷行、分隔行、表頭、多欄位偵測）
+  const _normalizeTables = (str) => {
+    if (!str) return str;
+    const lines = _coalesceBrokenSeps(str.split('\n'));
+    const result = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      // 偵測表格行：以 | 開頭並包含至少另一個 |
+      if (/^\|.*\|/.test(line.trim())) {
+        const tableBlock = [];
+        let currentRow = line.trim();
+        let j = i + 1;
+        
+        while (j < lines.length) {
+          const l = lines[j].trim();
+          if (l === '') {
+             break; // 空行結束表格
+          }
+          if (/^\|/.test(l)) {
+             // 遇到新的表格行，推送先前的行並開始新的一行
+             tableBlock.push(currentRow);
+             currentRow = l;
+          } else if (/^#{1,6}\s/.test(l)          // 標題
+             || /^(-{3,}|\*{3,}|_{3,})$/.test(l)  // 水平線
+             || /^```/.test(l)                    // 圍欄程式碼
+             || /^>/.test(l)                      // 引用
+             || /^\s*([-*]|\d+\.)\s+/.test(l)) {  // 條列
+             // 區塊級元素：結束表格，不併入儲存格（避免整段總結被吸進表格）
+             break;
+          } else {
+             // 處理斷行：AI 輸出多行儲存格時，將其合併。去除尾部可能已有的 <br> 避免重複
+             // 用 \x00br\x00 佔位，下游 HTML escape 後再還原，避免顯示成字面 <br>
+             currentRow = currentRow.replace(/(\x00br\x00|<br\s*\/?>)\s*$/i, '') + '\x00br\x00' + l;
+          }
+          j++;
+        }
+        if (currentRow) {
+          tableBlock.push(currentRow);
+        }
+
+        // 確保每一列都以 | 結尾，確保後續正則能順利匹配
+        for (let k = 0; k < tableBlock.length; k++) {
+           if (!/\|\s*$/.test(tableBlock[k])) {
+              tableBlock[k] += ' |';
+           }
+        }
+        
+        if (tableBlock.length >= 1) {
+          // 檢查是否有分隔行（由 - : | 空格組成的行）
+          const isSepLine = l => /^\|[\s:|-]+\|$/.test(l);
+          // 去除第 2 條以後的多餘分隔行（模型偶發在表格尾重複輸出，只保留第一條）
+          let seenSep = false;
+          const cleaned = tableBlock.filter(r => {
+            if (!isSepLine(r)) return true;
+            if (seenSep) return false;
+            seenSep = true;
+            return true;
+          });
+          const hasSep = seenSep;
+          if (!hasSep) {
+            // 無分隔行：取第一個非分隔行作為表頭，在其後插入分隔行
+            const headerLine = cleaned[0];
+            const cells = headerLine.split('|').filter(c => c.trim() !== '');
+            const sep = '| ' + cells.map(() => '---').join(' | ') + ' |';
+            result.push('');
+            result.push(headerLine);
+            result.push(sep);
+            for (let k = 1; k < cleaned.length; k++) result.push(cleaned[k]);
+            result.push('');
+          } else {
+            result.push('');
+            result.push(...cleaned);
+            result.push('');
+          }
+          i = j;
+        } else {
+          result.push(line);
+          i++;
+        }
+      } else {
+        result.push(line);
+        i++;
+      }
+    }
+    return result.join('\n').replace(/\n{3,}/g, '\n\n');
+  };
+
+  const fixMarkdownFormat = (str) => {
+    if (!str) return str;
+    return str
+      .replace(/(?<![\n|])---(?![-\s]*\|)/g, '\n\n---\n\n')
+      .replace(/(?<![\n#])(#{1,6}\s+)/g, '\n\n$1')
+      .replace(/\|\|/g, '|\n|')
+      .replace(/^([^\n|]+)(\|[ \t]*[^|\n]+\|)/gm, '$1\n$2')
+      .replace(/(?<!\n)>\s*/g, '\n> ')
+      .replace(/(?<=[^\n#\s|])\s*([✅⚠️🔴📌])/g, '\n$1')
+      .replace(/(?<![\n>])(\s+-\s+\*\*)/g, '\n$1')
+      .replace(/\n{3,}/g, '\n\n');
+  };
+
+  const rules = [
+    [/^#{4}\s+(.+)$/gm,       '<h4>$1</h4>'],
+    [/^#{3}\s+(.+)$/gm,       '<h3>$1</h3>'],
+    [/^#{2}\s+(.+)$/gm,       '<h2>$1</h2>'],
+    [/^#{1}\s+(.+)$/gm,       '<h1>$1</h1>'],
+    [/\*\*(.+?)\*\*/g,        '<strong>$1</strong>'],
+    [/\*(.+?)\*/g,            '<em>$1</em>'],
+    [/`([^`]+)`/g,            '<code>$1</code>'],
+    [/```[\w]*\n([\s\S]*?)```/g, (_, c) => `<pre><code>${c.replace(/</g,'&lt;')}</code></pre>`],
+    [/^\s*[-*]\s+(.+)$/gm,   '<li>$1</li>'],
+    [/(<li>.*<\/li>)/s,       '<ul>$1</ul>'],
+    [/^\s*\d+\.\s+(.+)$/gm,  '<li>$1</li>'],
+    [/\n{2,}/g,               '</p><p>'],
+  ];
+  return (text) => {
+    if (!text) return '';
+    text = fixMarkdownFormat(text);
+    text = _normalizeTables(text);
+    let html = text
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/```[\w]*\n([\s\S]*?)```/g, (_, c) => `<pre><code>${c}</code></pre>`);
+    // restore pre
+    const pres = [];
+    html = html.replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, (m, c) => {
+      pres.push(c); return `\x00pre${pres.length-1}\x00`;
+    });
+    html = html
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/^#{3}\s+(.+)$/gm, '<h3>$1</h3>')
+      .replace(/^#{2}\s+(.+)$/gm, '<h2>$1</h2>')
+      .replace(/^#{1}\s+(.+)$/gm, '<h1>$1</h1>')
+      .replace(/^\s*[-*]\s+(.+)$/gm, '<li>$1</li>')
+      .replace(/^\s*\d+\.\s+(.+)$/gm, '<li>$1</li>')
+      // tables must be converted BEFORE \n -> <br>, or the row regex never matches
+      .replace(/((?:\|[^\n]+\|\n)*\|[^\n]+\|(?=\n|$))/g, m => {
+        const lines = m.trim().split('\n');
+        // 更寬鬆的分隔行偵測：允許冒號、破折號、空格的任意組合
+        const isSep = r => /^\|[\s:|-]+\|$/.test(r);
+        const dataLines = lines.filter(r => !isSep(r));
+        if (dataLines.length < 1) return m;
+        const rows = dataLines.map(r => {
+          const cells = r.split('|');
+          if (cells[0] === '') cells.shift();
+          if (cells[cells.length - 1] === '') cells.pop();
+          return cells.map(c => c.trim());
+        });
+        // 如果第一行看起來是分隔行殘留（如只含冒號/破折號），跳過它
+        let startIdx = 0;
+        if (rows.length > 1 && rows[0].every(c => /^[:\s-]+$/.test(c))) {
+          startIdx = 1;
+        }
+        if (rows.length - startIdx < 1) return m;
+        const validRows = rows.slice(startIdx);
+        const numCols = Math.max(...validRows.map(r => r.length));
+        const th = validRows[0].slice(0, numCols).map(c => `<th scope="col">${c || ''}</th>`).join('');
+        const trs = validRows.slice(1).map(r =>
+          '<tr>' + Array.from({ length: numCols }, (_, j) => `<td>${r[j] || ''}</td>`).join('') + '</tr>'
+        ).join('');
+        return `<div class="table-wrap"><table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table></div>`;
+      })
+      // 還原多行儲存格的 <br> 佔位（_normalizeTables 以 \x00br\x00 避開上游 HTML escape）
+      .replace(/\x00br\x00/g, '<br>')
+      .replace(/\n\n+/g, '</p><p>')
+      .replace(/\n/g, '<br>');
+    // restore pres
+    html = html.replace(/\x00pre(\d+)\x00/g, (_, i) => `<pre><code>${pres[i]}</code></pre>`);
+    return `<p>${html}</p>`
+      .replace(/<p><\/p>/g,'')
+      .replace(/<p>(<h[1-3]>)/g,'$1')
+      .replace(/(<\/h[1-3]>)<\/p>/g,'$1')
+      .replace(/<p>(<pre>)/g,'$1')
+      .replace(/(<\/pre>)<\/p>/g,'$1')
+      .replace(/<p>(<div class="table-wrap">)/g,'$1')
+      .replace(/(<\/div>)<\/p>/g,'$1')
+      .replace(/<p>(<table>)/g,'$1')
+      .replace(/(<\/table>)<\/p>/g,'$1')
+      .replace(/<p>(<ul>)/g,'$1')
+      .replace(/(<\/ul>)<\/p>/g,'$1')
+      .replace(/<br>\s*<\/p>/g,'</p>');
+  };
+})();
+
+// ── State ──
+const SID          = 'sess_' + Math.random().toString(36).slice(2, 9);
+let   isRunning    = false;
+let   activeSkills = new Set();  // 追蹤本次對話使用的技能
+let   providersInfo = {};        // 儲存從後端獲取的 Provider 設定
+
+// ── 批次渲染引擎（修復 token 速度瓶頸）──
+const Renderer = (() => {
+  let pendingText   = null;
+  let targetEl      = null;
+  let rafId         = null;
+  let scrollPending = false;
+
+  function flush() {
+    rafId = null;
+    if (targetEl && pendingText !== null) {
+      targetEl.innerHTML = md(pendingText);
+    }
+    if (scrollPending) {
+      const wrap = document.getElementById('chat-wrap');
+      wrap.scrollTop = wrap.scrollHeight;
+      scrollPending = false;
+    }
+  }
+
+  return {
+    setTarget(el) { targetEl = el; pendingText = ''; },
+    push(text) {
+      pendingText = text;
+      scrollPending = true;
+      if (!rafId) rafId = requestAnimationFrame(flush);
+    },
+    forceFlush() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      flush();
+    },
+    reset() { pendingText = null; targetEl = null; rafId = null; scrollPending = false; }
+  };
+})();
+
+// ── Init ──
+window.addEventListener('DOMContentLoaded', async () => {
+  await fetchProviders(); // 獲取所有 Provider 的模型設定（靜態，快速）
+
+  // 其餘載入改為背景非同步，避免等待 LM Studio 阻塞頁面
+  const backgroundInit = async () => {
+    await loadModels();        // 載入本機模型清單（已含 timeout + 重試提示）
+    await updateConfig();      // 把選中的模型同步到 session
+    await syncContextSize();   // 讓後端向 LM Studio 查詢真實 context size（已含 timeout）
+    await new Promise(r => setTimeout(r, 300)); // 等待非同步 LM Studio 回應
+    await updateCtxBar();      // 現在才更新顯示
+    await loadConfig();
+  };
+
+  await updateVramBar();
+  await updateStatPanel();
+  setInterval(updateVramBar, 10000);
+  setInterval(updateStatPanel, 5000);
+  backgroundInit();
+  setupTextarea();
+});
+
+function populateModelSelect(providerName) {
+  const info = providersInfo[providerName];
+  const sel = document.getElementById('provider-model-select');
+  if (!sel || !info || !info.models) return;
+  sel.innerHTML = '';
+  info.models.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m;
+    opt.textContent = m.split('/').pop();
+    sel.appendChild(opt);
+  });
+}
+
+async function fetchProviders() {
+  try {
+    const res = await fetch('/api/providers');
+    const data = await res.json();
+    providersInfo = data.providers || {};
+    
+    // 動態建立模式下拉選單
+    const modeSelect = document.getElementById('mode-select');
+    if (modeSelect) {
+      modeSelect.innerHTML = '';
+      Object.keys(providersInfo).forEach(key => {
+        const info = providersInfo[key];
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = info.label || key;
+        modeSelect.appendChild(opt);
+      });
+      // 預設選中 gemini（保留原行為），若無則選 local
+      if (modeSelect.querySelector('option[value="gemini"]')) {
+        modeSelect.value = 'gemini';
+      } else {
+        const first = modeSelect.querySelector('option');
+        if (first) modeSelect.value = first.value;
+      }
+      // 填充預設 provider 的模型下拉
+      populateModelSelect(modeSelect.value);
+    }
+  } catch (e) {
+    console.error('無法獲取 Provider 設定：', e);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// Context 用量顯示
+// ══════════════════════════════════════════════════
+async function updateCtxBar() {
+  try {
+    const res = await fetch(`/api/session/tokens?sid=${SID}`);
+    const data = await res.json();
+    
+    const used = data.prompt_tokens || 0;
+    const ctxSize = data.context_size || 10000;
+    const threshold = data.compress_threshold || 8000;
+    const nextMaxTokens = data.next_max_tokens || 1024;
+    const usagePct = data.usage_pct || 0;
+    const compressPct = data.compress_pct || 0;
+    const willCompress = data.will_compress || false;
+    const isReal = data.is_real;
+    
+    // ✅ 新增：累計統計
+    const cumulativeTotal = data.cumulative_total || 0;
+
+    // 更新文字顯示
+    const ctxText = document.getElementById('ctx-text');
+    ctxText.innerHTML = `
+      <span style="color:var(--text2);font-weight:600">📜 累積: ${cumulativeTotal.toLocaleString()}</span>
+      <span style="margin:0 8px;color:var(--border2)">|</span>
+      🪟 視窗: ${used.toLocaleString()} / ${ctxSize.toLocaleString()}
+      <span style="font-size:10px;color:var(--text3);margin-left:4px">
+        (門檻: ${threshold.toLocaleString()}) <span style="margin-left:6px;padding-left:6px;border-left:1px solid var(--border2)">下回上限: <strong style="color:var(--accent)">${nextMaxTokens.toLocaleString()}</strong></span>
+      </span>
+    `;
+
+    // 更新進度條（顯示相對於上限的百分比）
+    const fill = document.getElementById('ctx-bar-fill');
+    fill.style.width = Math.min(usagePct, 100) + '%';
+    
+    // 根據使用率改變顏色
+    fill.className = 'ctx-bar-fill';
+    if (willCompress) {
+      fill.classList.add('danger');  // 超過壓縮門檻 -> 紅色
+    } else if (compressPct >= 80) {
+      fill.classList.add('warn');    // 接近壓縮門檻 -> 橘色
+    }
+
+    // 顯示標籤
+    const ctxLabel = document.getElementById('ctx-label');
+    ctxLabel.textContent = isReal ? 'Context' : 'Context≈';
+    
+    // 添加第二條進度條顯示壓縮門檻（可選）
+    showCompressThreshold(threshold, ctxSize, usagePct);
+
+    // 更新警告徽章
+    const badge = document.getElementById('ctx-badge');
+    if (willCompress) {
+      badge.style.display = 'inline-block';
+      badge.style.background = '#e54d4d22';
+      badge.style.color = '#e54d4d';
+      badge.textContent = '⚠️ 即將壓縮';
+    } else if (compressPct >= 80) {
+      badge.style.display = 'inline-block';
+      badge.style.background = '#d4680a22';
+      badge.style.color = '#d4680a';
+      badge.textContent = '⚡ 接近門檻';
+    } else {
+      badge.style.display = 'none';
+    }
+    
+  } catch (e) {
+    console.warn('更新 Context 用量失敗：', e);
+  }
+}
+
+// 顯示壓縮門檻的輔助函數
+function showCompressThreshold(threshold, ctxSize, usagePct) {
+  // 可以在進度條上添加一個標記點
+  const thresholdPos = (threshold / ctxSize) * 100;
+  
+  // 檢查是否已有門檻標記，沒有則創建
+  let marker = document.getElementById('threshold-marker');
+  if (!marker) {
+    const bar = document.querySelector('.ctx-bar');
+    marker = document.createElement('div');
+    marker.id = 'threshold-marker';
+    marker.style.cssText = `
+      position: relative;
+      width: 2px;
+      height: 8px;
+      background: var(--accent2);
+      margin-left: -1px;
+      top: -7px;
+      border-radius: 1px;
+      opacity: 0.6;
+    `;
+    bar.appendChild(marker);
+  }
+  
+  // 更新標記位置
+  marker.style.marginLeft = `calc(${thresholdPos}% - 1px)`;
+  
+  // 添加 tooltip
+  marker.title = `壓縮門檻: ${threshold.toLocaleString()} tokens`;
+}
+
+// ── VRAM 進度條 ──
+async function updateVramBar() {
+  try {
+    const res  = await fetch('/api/system/vram');
+    const data = await res.json();
+    if (data.error || data.total_mb === 0) {
+      document.getElementById('vram-text').textContent = 'N/A';
+      return;
+    }
+    const usedGB  = (data.used_mb  / 1024).toFixed(1);
+    const totalGB = (data.total_mb / 1024).toFixed(1);
+    const pct     = data.used_pct || 0;
+
+    document.getElementById('vram-text').textContent = `${usedGB}/${totalGB}GB`;
+    const fill = document.getElementById('vram-bar-fill');
+    fill.style.width = Math.min(pct, 100) + '%';
+    fill.className = 'ctx-bar-fill' +
+      (pct >= 90 ? ' danger' : pct >= 75 ? ' warn' : '');
+  } catch (e) {
+    // 靜默失敗
+  }
+}
+
+// 從後端取得 context size（後端負責問 LM Studio，換模型也會自動更新）
+async function syncContextSize() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), MODEL_FETCH_TIMEOUT);
+    const res  = await fetch(`/api/system/context_size?sid=${SID}`, { signal: controller.signal });
+    clearTimeout(timer);
+    const data = await res.json();
+    if (data.context_size > 0) {
+      console.log(`Context size：${data.context_size}（${data.source}）`);
+    }
+  } catch (e) {
+    // 逾時或失敗：靜默，改用 session 預設值，不阻塞 UI
+  }
+}
+
+const MODEL_FETCH_TIMEOUT = 1500; // 超過此毫秒數即放棄等待，避免阻塞 UI
+
+async function loadModels() {
+  const sel  = document.getElementById('model-select');
+  const container = document.getElementById('model-section');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), MODEL_FETCH_TIMEOUT);
+
+  let data;
+  try {
+    const res  = await fetch('/api/models', { signal: controller.signal });
+    data = await res.json();
+  } catch (e) {
+    clearTimeout(timer);
+    showModelError(sel, container, '無法取得模型清單（連線逾時）');
+    return;
+  }
+  clearTimeout(timer);
+
+  if (data.error || data.lm_down || (data.models && data.models.length === 0)) {
+    showModelError(sel, container, data.error || 'LM Studio 未啟動');
+    return;
+  }
+
+  sel.innerHTML = '';
+  data.models.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', async () => {
+    await updateConfig();        // 把新模型寫入 session
+    await syncContextSize();     // 叫後端向 LM Studio 查新模型的 context size
+    // 稍微等待後端非同步更新完成，再刷新顯示
+    await new Promise(r => setTimeout(r, 500));
+    await updateCtxBar();
+  });
+  updateHeaderModel();
+}
+
+function showModelError(sel, container, message) {
+  sel.innerHTML = '<option value="">（無可用模型）</option>';
+  // 清除先前已存在的重試提示，避免重複
+  const existing = document.getElementById('model-retry-msg');
+  if (existing) existing.remove();
+  const msg = document.createElement('div');
+  msg.id = 'model-retry-msg';
+  msg.style.cssText = 'margin-top:8px;font-size:11px;color:var(--warn,#e5a00d);line-height:1.5;';
+  msg.innerHTML = `⚠️ ${message} <button type="button" onclick="loadModels()" style="margin-left:4px;cursor:pointer;">重試</button>`;
+  if (container) container.appendChild(msg);
+}
+
+
+// 添加技能到「本次使用的技能」列表
+function addActiveSkill(skillName) {
+  if (!skillName || activeSkills.has(skillName)) return;
+  activeSkills.add(skillName);
+  updateActiveSkillList();
+}
+
+// 更新左邊「本次使用的技能」顯示
+function updateActiveSkillList() {
+  const list = document.getElementById('active-skill-list');
+  if (!list) return;
+  
+  if (activeSkills.size === 0) {
+    list.innerHTML = '<div class="skill-item" style="color:var(--text3);font-size:11px;">（尚未使用任何技能）</div>';
+    return;
+  }
+  
+  list.innerHTML = '';
+  Array.from(activeSkills).forEach(skillName => {
+    const icon = toolIcon(skillName);
+    list.innerHTML += `<div class="skill-item"><div class="skill-dot" style="background:var(--green)"></div><span>${icon} ${skillName}</span></div>`;
+  });
+}
+
+// 清除本次使用的技能列表
+function clearActiveSkills() {
+  activeSkills.clear();
+  updateActiveSkillList();
+}
+
+function showProviderUI(provider) {
+  const info = providersInfo[provider];
+  const isLocal = info && info.is_local;
+  const hasModels = info && info.models && info.models.length > 0;
+
+  document.getElementById('model-section').style.display = isLocal ? '' : 'none';
+  document.getElementById('provider-model-section').style.display = (!isLocal && hasModels) ? '' : 'none';
+  document.getElementById('cloud-section').style.display = (!isLocal && !hasModels) ? '' : 'none';
+
+  // 填充模型下拉
+  if (!isLocal && hasModels) {
+    populateModelSelect(provider);
+  }
+
+  // 更新 cloud-section badge
+  if (!isLocal && !hasModels && info) {
+    document.getElementById('cloud-model-badge').textContent = '✨ ' + (info.default_model || '');
+  }
+}
+
+async function loadConfig() {
+  const res  = await fetch(`/api/session/config?sid=${SID}`);
+  const data = await res.json();
+
+  // 把後端的 provider 狀態同步回下拉選單
+  const modeSelect = document.getElementById('mode-select');
+  const provider = data.provider || 'local';
+  modeSelect.value = provider;
+
+  showProviderUI(provider);
+
+  // 同步選擇的模型
+  const info = providersInfo[provider];
+  const isLocal = info && info.is_local;
+  const hasModels = info && info.models && info.models.length > 0;
+
+  if (isLocal && data.model_name) {
+    const sel = document.getElementById('model-select');
+    if (sel) sel.value = data.model_name;
+  } else if (!isLocal && hasModels && data.model_name) {
+    const sel = document.getElementById('provider-model-select');
+    if (sel) sel.value = data.model_name;
+  }
+
+  renderReasoningUI(data.is_effort_model, data.thinking_enabled, data.reasoning_effort, data.reasoning_mode);
+}
+
+// ── Mode / Model select ──
+document.getElementById('mode-select').addEventListener('change', async function() {
+  const val = this.value;
+  showProviderUI(val);
+
+  let payload = {sid: SID, provider: val};
+  const info = providersInfo[val];
+  const isLocal = info && info.is_local;
+  const hasModels = info && info.models && info.models.length > 0;
+
+  if (isLocal) {
+    const sel = document.getElementById('model-select');
+    if (sel) payload.model_name = sel.value;
+  } else if (!isLocal && hasModels) {
+    const sel = document.getElementById('provider-model-select');
+    if (sel) payload.model_name = sel.value;
+  }
+
+  await fetch('/api/session/config', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  await loadConfig();
+  updateHeaderModel();
+  await updateCtxBar();
+});
+
+async function updateConfig(extra = {}) {
+  const modeVal = document.getElementById('mode-select').value;
+  const payload = {sid: SID, provider: modeVal, ...extra};
+  const info = providersInfo[modeVal];
+  const isLocal = info && info.is_local;
+  const hasModels = info && info.models && info.models.length > 0;
+  
+  if (isLocal) {
+    const sel = document.getElementById('model-select');
+    if (sel) payload.model_name = sel.value;
+  } else if (!isLocal && hasModels) {
+    const sel = document.getElementById('provider-model-select');
+    if (sel) payload.model_name = sel.value;
+  }
+
+  await fetch('/api/session/config', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const res  = await fetch(`/api/session/config?sid=${SID}`);
+  const data = await res.json();
+  renderReasoningUI(data.is_effort_model, data.thinking_enabled, data.reasoning_effort, data.reasoning_mode);
+  updateHeaderModel();
+  await updateCtxBar();
+}
+
+function updateHeaderModel() {
+  const val = document.getElementById('mode-select').value;
+  const info = providersInfo[val];
+  let model = '';
+  
+  if (info && info.is_local) {
+    model = document.getElementById('model-select')?.value || '';
+  } else if (info && info.models && info.models.length > 0) {
+    const sel = document.getElementById('provider-model-select');
+    model = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : '';
+  } else if (info) {
+    model = info.default_model || '';
+  }
+  
+  document.getElementById('header-model').textContent = model;
+}
+
+// ── Reasoning UI ──
+function renderReasoningUI(isEffort, thinkingEnabled, reasoningEffort, reasoningMode) {
+  const container = document.getElementById('reasoning-ui');
+  // 向後相容：新 API 送 reasoning_mode，舊 API 只有 is_effort_model
+  const mode = reasoningMode || (isEffort ? 'effort' : 'toggle');
+
+  if (mode === 'none') {
+    // 不支援推理的模型：只顯示說明文字
+    container.innerHTML = `
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">此模型不支援推理模式</div>`;
+  } else if (mode === 'effort') {
+    const effortMap = {none: 0, low: 33, medium: 66, high: 100};
+    const pct = effortMap[reasoningEffort] ?? 0;
+    container.innerHTML = `
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">此模型支援推理強度調整</div>
+      <div class="slider-wrap">
+        <input type="range" id="effort-slider" min="0" max="100" step="33.33" value="${pct}"
+          style="--pct:${pct}%"
+          oninput="onEffortChange(this)">
+        <div class="effort-labels" style="font-size: 9px;"><span>🚫 關閉</span><span>🔅 低</span><span>⚖️ 中</span><span>🔆 高</span></div>
+      </div>
+      <div class="toggle-status" id="effort-status">${effortLabel(reasoningEffort)}</div>`;
+  } else {
+    // mode === 'toggle'
+    container.innerHTML = `
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">此模型支援推理開關</div>
+      <div class="toggle-row">
+        <span class="toggle-label">推理模式</span>
+        <label class="toggle">
+          <input type="checkbox" id="thinking-toggle" ${thinkingEnabled ? 'checked' : ''}
+            onchange="onThinkingChange(this)">
+          <div class="toggle-track"></div>
+        </label>
+      </div>
+      <div class="toggle-status" id="thinking-status">${thinkingEnabled ? '✅ 開啟 — 先推理再回答' : '⏭️ 關閉 — 直接回答'}</div>`;
+  }
+}
+
+function effortLabel(v) {
+  return {none:'🚫 關閉 — 不進行推理', low:'🔅 低 — 快速回應', medium:'⚖️ 中 — 平衡', high:'🔆 高 — 深度推理'}[v] || v;
+}
+
+function onEffortChange(el) {
+  const val = parseInt(el.value);
+  // 四段：none (0), low (33), medium (66), high (100)
+  const effort = val < 16 ? 'none' : val < 49 ? 'low' : val < 82 ? 'medium' : 'high';
+  
+  // 強制貼合到刻度
+  const snapVal = effort === 'none' ? 0 : effort === 'low' ? 33 : effort === 'medium' ? 66 : 100;
+  el.value = snapVal;
+  el.style.setProperty('--pct', snapVal + '%');
+  
+  document.getElementById('effort-status').textContent = effortLabel(effort);
+  updateConfig({reasoning_effort: effort});
+}
+
+function onThinkingChange(el) {
+  const on = el.checked;
+  document.getElementById('thinking-status').textContent = on ? '✅ 開啟 — 先推理再回答' : '⏭️ 關閉 — 直接回答';
+  updateConfig({thinking_enabled: on});
+}
+
+// ── Chat ──
+function setupTextarea() {
+  const ta = document.getElementById('msg-input');
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 160) + 'px';
+  });
+}
+
+async function sendMessage() {
+  if (isRunning) return;
+  const ta  = document.getElementById('msg-input');
+  const msg = ta.value.trim();
+  if (!msg) return;
+
+  ta.value = ''; ta.style.height = 'auto';
+  setRunning(true);
+
+  // 顯示使用者訊息
+  appendUserMsg(msg);
+  hideEmpty();
+
+  // 顯示 thinking indicator
+  let thinkingId = appendThinking();
+
+  // 建立 assistant bubble（串流用，每一輪對話都會有一個新的 ID）
+  let   assistantId = 'msg_' + Date.now();
+  let   assistantBubble = null;
+  let   assistantText   = '';
+  Renderer.reset();
+
+  try {
+    const resp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({sid: SID, message: msg})
+    });
+
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+    const reader = resp.body.getReader();
+    const dec    = new TextDecoder();
+    let   buf    = '';
+
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      const lines = buf.split('\n');
+      buf = lines.pop();
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        let evt;
+        try { evt = JSON.parse(line.slice(6)); } catch { continue; }
+
+        // 🛡️ 修正：thinking 事件不移除轉圈圈，讓指示器在推理期間持續顯示
+        if (evt.type !== 'thinking') {
+          removeThinking(thinkingId);
+        }
+
+        if (evt.type === 'text_delta') {
+          assistantText += evt.content;
+          if (!assistantBubble) {
+            assistantBubble = appendAssistantBubble(assistantId);
+            Renderer.setTarget(assistantBubble);
+          }
+          // ✅ 批次渲染：不再每 token 呼叫 md() 和 innerHTML
+          Renderer.push(assistantText);
+        } else if (evt.type === 'text') {
+          assistantText = evt.content;
+          if (!assistantBubble) {
+            assistantBubble = appendAssistantBubble(assistantId);
+            Renderer.setTarget(assistantBubble);
+          }
+          Renderer.push(assistantText);
+        } else if (evt.type === 'tool_start') {
+          Renderer.forceFlush();
+          appendToolCard('⚙️', '執行工具中...', '');
+        } else if (evt.type === 'tool_done') {
+          addActiveSkill(evt.name);  // 記錄使用的技能
+          appendToolCard(toolIcon(evt.name), evt.name, evt.content);
+          // 工具完成後，顯示新的思考指示器（第二輪 LLM 呼叫的等待提示）
+          // 先強制清除舊的 thinkingId，再創新的
+          removeThinking(thinkingId);
+          thinkingId = appendThinking();
+          
+          // 更新 Context 用量（計算工具結果加入後的字數與下回上限）
+          updateCtxBar();
+          
+          // 準備下一輪 bubble：更新 ID 並重置狀態
+          assistantId = 'msg_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+          assistantBubble = null;
+          assistantText = '';
+          Renderer.reset();
+        } else if (evt.type === 'assistant_tool_calls' || evt.type === 'tool_call') {
+          // 收到工具呼叫資訊時，隱藏思考指示器
+          removeThinking(thinkingId);
+        } else if (evt.type === 'thinking') {
+          // 🧠 更新頂部狀態列的推理進度
+          const statusText = document.getElementById('status-text');
+          const statusDot  = document.getElementById('status-dot');
+          if (statusText) {
+            statusText.textContent = `🧠 深度推理中 (${evt.len} 字)...`;
+            if (evt.overflow) {
+              statusText.style.color = 'var(--red)';
+              statusText.style.fontWeight = '600';
+              statusDot.className = 'status-dot danger';
+            } else {
+              statusText.style.color = 'var(--text2)';
+              statusText.style.fontWeight = '400';
+              statusDot.className = 'status-dot thinking';
+            }
+          }
+        } else if (evt.type === 'warning') {
+          appendInfo('⚠️ ' + evt.content);
+        } else if (evt.type === 'error') {
+          appendError(evt.content);
+        } else if (evt.type === 'info') {
+          appendInfo(evt.content);
+        } else if (evt.type === 'fallback') {
+          appendFallback(evt);
+        } else if (evt.type === 'done') {
+          // 用後端權威 final_text 覆蓋中間累積的文字，確保顯示 = 存檔
+          const finalText = evt.content || evt.final_text || '';
+          // incomplete=true 代表後端是被硬上限中途打斷的，內容為「過程記錄」
+          // 而非完整答案。此時若 finalText 反而比已渲染的內容短，代表後端只送
+          // 到了片段，覆蓋會讓整場執行的文字消失 —— 保留已累積內容較安全。
+          const incomplete = evt.incomplete === true;
+          if (finalText && (!incomplete || finalText.length >= assistantText.length)) {
+            assistantText = finalText;
+            if (!assistantBubble) {
+              assistantBubble = appendAssistantBubble(assistantId);
+              Renderer.setTarget(assistantBubble);
+            }
+            Renderer.push(assistantText);
+          } else if (incomplete) {
+            console.warn('[chat] done 為未完成收尾且內容短於已顯示內容，保留已累積文字');
+          }
+          Renderer.forceFlush();
+          updateCtxBar();   // 完成結束後更新 Context 用量
+          updateVramBar();  // 任務結束後更新 VRAM
+          break;
+        }
+      }
+    }
+    Renderer.forceFlush(); // 確保最後一批 token 都渲染完
+  } catch (e) {
+    removeThinking(thinkingId);
+    appendError('連線失敗：' + e.message);
+  }
+
+  setRunning(false);
+  updateStatPanel();  // 對話完成後更新統計面板
+}
+
+// ── DOM helpers ──
+function hideEmpty() {
+  const el = document.getElementById('empty-state');
+  if (el) el.style.display = 'none';
+}
+
+function now() {
+  return new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'});
+}
+
+function appendUserMsg(text) {
+  const wrap = document.getElementById('chat-wrap');
+  const div  = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `
+    <div class="msg-avatar">🧑</div>
+    <div class="msg-body">
+      <div class="msg-bubble">${text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}</div>
+      <div class="msg-time">${now()}</div>
+    </div>`;
+  wrap.appendChild(div);
+  scrollBottom();
+}
+
+function appendAssistantBubble(id) {
+  const wrap = document.getElementById('chat-wrap');
+  const div  = document.createElement('div');
+  div.className = 'msg assistant';
+  div.id = id;
+  div.innerHTML = `
+    <div class="msg-avatar">⚡</div>
+    <div class="msg-body">
+      <div class="msg-bubble rendered" id="bubble_${id}"></div>
+      <div class="msg-time">${now()}</div>
+    </div>`;
+  wrap.appendChild(div);
+  scrollBottom();
+  return document.getElementById(`bubble_${id}`);
+}
+
+function appendThinking() {
+  const id   = 'think_' + Date.now();
+  const wrap = document.getElementById('chat-wrap');
+  const div  = document.createElement('div');
+  div.id = id;
+  div.className = 'msg assistant';
+  div.innerHTML = `
+    <div class="msg-avatar">⚡</div>
+    <div class="msg-body">
+      <div class="thinking-indicator">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span>思考中...</span>
+      </div>
+    </div>`;
+  wrap.appendChild(div);
+  scrollBottom();
+  return id;
+}
+
+function removeThinking(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function appendToolCard(icon, name, result) {
+  const wrap = document.getElementById('chat-wrap');
+  const div  = document.createElement('div');
+  div.className = 'tool-card';
+  div.innerHTML = `
+    <div class="tool-icon">${icon}</div>
+    <div class="tool-body">
+      <div class="tool-name">${name}</div>
+      ${result ? `<div class="tool-result">${result.replace(/</g,'&lt;')}</div>` : ''}
+    </div>`;
+  wrap.appendChild(div);
+  scrollBottom();
+}
+
+function appendError(msg) {
+  const wrap = document.getElementById('chat-wrap');
+  const div  = document.createElement('div');
+  div.className = 'msg-error';
+  div.textContent = '❌ ' + msg;
+  wrap.appendChild(div);
+  scrollBottom();
+}
+
+function appendInfo(msg) {
+  const wrap = document.getElementById('chat-wrap');
+  const div  = document.createElement('div');
+  div.className = 'msg-info';
+  div.textContent = msg;
+  wrap.appendChild(div);
+  scrollBottom();
+}
+
+function appendFallback(data) {
+  const wrap = document.getElementById('chat-wrap');
+  const div  = document.createElement('div');
+  div.className = 'msg-fallback';
+  const e = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const from = data.from_provider + '/' + data.from_model;
+  const to   = data.to_provider   + '/' + data.to_model;
+  div.innerHTML = '🔄 模型降級：<s>' + e(from) + '</s> → <b>' + e(to) + '</b>' +
+                  (data.label  ? ' (' + e(data.label)  + ')' : '') +
+                  (data.reason ? '<br>原因：' + e(data.reason) : '');
+  wrap.appendChild(div);
+  scrollBottom();
+}
+
+function toolIcon(name) {
+  const map = {
+    web_search:'🔍', fetch_webpage:'📰', run_python:'🐍',
+    file_manager:'📁', load_skill:'📚', screenshot:'📷',
+    excel_export:'📊', read_image:'🖼️', get_weather:'🌤️',
+    save_memory:'💾', load_memory:'🧠',
+  };
+  return map[name] || '🔧';
+}
+
+function scrollBottom() {
+  const wrap = document.getElementById('chat-wrap');
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function setRunning(v) {
+  isRunning = v;
+  const dot      = document.getElementById('status-dot');
+  const text     = document.getElementById('status-text');
+  const btn      = document.getElementById('send-btn');
+  const abortBtn = document.getElementById('abort-btn');
+  if (v) {
+    dot.className      = 'status-dot thinking';
+    text.textContent   = '執行中...';
+    btn.disabled       = true;
+    abortBtn.style.display = 'flex';   // ← 顯示停止鈕
+  } else {
+    dot.className      = 'status-dot active';
+    text.textContent   = '就緒';
+    btn.disabled       = false;
+    abortBtn.style.display = 'none';   // ← 隱藏停止鈕
+    setTimeout(() => { dot.className = 'status-dot'; }, 2000);
+  }
+}
+
+async function abortAgent() {
+  await fetch('/api/session/abort', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({sid: SID})
+  });
+  setRunning(false);
+  // 在對話框顯示停止提示
+  const wrap = document.getElementById('chat-wrap');
+  const notice = document.createElement('div');
+  notice.style.cssText = 'text-align:center;color:#e53e3e;font-size:13px;padding:8px;opacity:.8;';
+  notice.textContent = '⛔ 已送出停止指令，AI 將在當前步驟完成後中斷。';
+  wrap.appendChild(notice);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+async function clearChat() {
+  if (!confirm('確定清除所有對話嗎？')) return;
+  await fetch('/api/session/clear', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({sid: SID})
+  });
+  clearActiveSkills();  // 清除本次使用的技能列表
+  const wrap = document.getElementById('chat-wrap');
+  wrap.innerHTML = `
+    <div id="empty-state">
+      <div class="empty-icon">⚡</div>
+      <div class="empty-title">AutoAgent Pro v2</div>
+      <div class="empty-sub">輸入指令開始對話，AI 將自動選擇工具與技能執行任務</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════
+// 新增功能：統計、分析、技能管理
+// ══════════════════════════════════════════════════
+
+// ── 今日命中統計（搜尋快取）──
+function updateSearchCachePanel(sc) {
+  const panel = document.getElementById('search-cache-panel');
+  if (!panel) return;
+
+  const hits = sc.hits || {};
+  const misses = sc.misses || {};
+  const saves = sc.saves || {};
+  const hitTotal = (hits.ws || 0) + (hits.rss || 0) + (hits.wp || 0);
+  const missTotal = (misses.ws || 0) + (misses.rss || 0) + (misses.wp || 0);
+  const saveTotal = (saves.ws || 0) + (saves.rss || 0) + (saves.wp || 0);
+
+  if (hitTotal === 0 && missTotal === 0 && saveTotal === 0) {
+    panel.innerHTML = '<div style="font-size:11px;color:var(--text3)">尚無搜尋快取活動</div>';
+    return;
+  }
+
+  const hitRate = (hitTotal + missTotal) > 0 ? Math.round(hitTotal / (hitTotal + missTotal) * 100) : 0;
+  panel.innerHTML = `
+    <div class="stat-row"><span class="stat-label">命中 (ws·rss·wp)</span><span class="stat-value">${hits.ws || 0} · ${hits.rss || 0} · ${hits.wp || 0}</span></div>
+    <div class="stat-row"><span class="stat-label">未命中 · 寫入</span><span class="stat-value">${missTotal} · ${saveTotal}</span></div>
+    <div class="stat-row"><span class="stat-label">命中率</span><span class="stat-value">${hitRate}%</span></div>
+    <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px">
+      <div class="stat-row"><span class="stat-label">快取條數</span><span class="stat-value">${sc.count || 0}</span></div>
+    </div>`;
+}
+
+// ── 更新統計面板 ──
+async function updateStatPanel() {
+  try {
+    const res = await fetch(`/api/session/tool-stats?sid=${SID}`);
+    const data = await res.json();
+    updateSearchCachePanel(data.search_cache || {});
+    const panel = document.getElementById('stat-panel');
+    
+    const stats = data.tool_stats || {};
+    let totalCount = 0;
+    let totalSuccess = 0;
+    
+    Object.entries(stats).forEach(([tool, stat]) => {
+      totalCount += stat.count || 0;
+      totalSuccess += stat.success || 0;
+    });
+    
+    const successRate = totalCount > 0 ? Math.round(totalSuccess / totalCount * 100) : 0;
+    
+    if (totalCount === 0) {
+      panel.innerHTML = '<div style="font-size:11px;color:var(--text3)">尚無工具使用</div>';
+      return;
+    }
+    
+    const toolsList = Object.entries(stats)
+      .map(([tool, stat]) => {
+        const rate = stat.count > 0 ? Math.round(stat.success / stat.count * 100) : 0;
+        return `<div class="stat-row"><span class="stat-label">${tool}</span><span class="stat-value">${stat.count}/${rate}%</span></div>`;
+      })
+      .join('');
+    
+    panel.innerHTML = `
+      ${toolsList}
+      <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px">
+        <div class="stat-row"><span class="stat-label">總成功率</span><span class="stat-value">${successRate}%</span></div>
+      </div>`;
+  } catch (e) {
+    // 靜默失敗
+  }
+}
+
+// ── 模態對話框管理 ──
+function openModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) modal.classList.add('active');
+}
+
+function closeModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) modal.classList.remove('active');
+}
+
+// ── 會話分析模態 ──
+function showSessionAnalysis() {
+  openModal('analysis-modal');
+  loadSessionAnalysis();
+}
+
+async function loadSessionAnalysis() {
+  try {
+    const res = await fetch(`/api/session/analysis?sid=${SID}`);
+    const analysis = await res.json();
+    
+    const html = `
+      <div style="font-size:12px;line-height:1.8">
+        <div><strong>會話ID:</strong> ${analysis.session_id}</div>
+        <div><strong>對話輪數:</strong> ${analysis.dialogue_rounds}</div>
+        <div><strong>使用工具:</strong> ${(analysis.tools_used || []).join(', ') || '無'}</div>
+        <div><strong>工具總數:</strong> ${analysis.total_tools}</div>
+        <div><strong>成功率:</strong> ${analysis.success_rate}%</div>
+        <div><strong>複雜度:</strong> ${analysis.complexity_level}</div>
+        <div><strong>預估節省時間:</strong> ${analysis.estimated_time_saved_minutes} 分鐘</div>
+        ${analysis.similar_sessions && analysis.similar_sessions.length > 0 ? `
+          <div style="margin-top:12px"><strong>相似會話:</strong> ${analysis.similar_sessions.length} 個</div>
+        ` : ''}
+      </div>`;
+    
+    document.getElementById('analysis-content').innerHTML = html;
+  } catch (e) {
+    document.getElementById('analysis-content').innerHTML = `<div style="color:var(--red)">載入失敗：${e.message}</div>`;
+  }
+}
+
+
+
+// ── 自主監控任務 (Missions) ──
+
+function showNewMissionForm() {
+  openModal('new-mission-modal');
+}
+
+async function showMissionDashboard() {
+  openModal('mission-dashboard-modal');
+  await loadMissions();
+}
+
+async function loadMissions() {
+  try {
+    const res = await fetch('/api/missions');
+    const data = await res.json();
+    renderMissions(data.missions);
+  } catch (e) {
+    console.error('Failed to load missions:', e);
+  }
+}
+
+function getTypeBadge(template) {
+  const map = {
+    'general':  ['一般',  'type-general'],
+    'news':     ['新聞',  'type-news'],
+    'research': ['研究',  'type-research'],
+    'analysis': ['分析',  'type-analysis'],
+    'log_scan': ['日誌',  'type-log_scan'],
+  };
+  const t = map[template] || ['?', 'type-general'];
+  return `<span class="type-badge ${t[1]}">${t[0]}</span>`;
+}
+
+function renderMissions(missions) {
+  const container = document.getElementById('mission-list-container');
+  if (!missions || missions.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3)">尚無監控任務</div>';
+    return;
+  }
+
+  container.innerHTML = missions.map(m => `
+    <div class="mission-card">
+      <div class="mission-header">
+        <div>
+          <div class="mission-topic">${getTypeBadge(m.template)} ${m.topic}</div>
+          <div class="mission-meta">ID: ${m.id} | 頻率: ${m.frequency} 分鐘</div>
+        </div>
+        <span class="status-badge ${m.status === 'enabled' ? 'status-enabled' : 'status-disabled'}">
+          ${m.status === 'enabled' ? '執行中' : '已停止'}
+        </span>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin:8px 0;">${m.requirements}</div>
+      <div class="mission-meta">上次完成: ${m.last_run ? new Date(m.last_run).toLocaleString() : '尚未執行過'} | 下次執行: ${new Date(m.next_run).toLocaleString()}</div>
+      ${m.model_routing ? '<div class="mission-routing">🤖 模型路由：<code>' + (() => { const p = m.model_routing.provider || ''; const mo = m.model_routing.model || ''; return mo.startsWith(p + '/') ? mo : p + '/' + mo; })() + '</code>' + (m.model_routing.source === 'evolution' ? ' <span class="routing-source">📈 演化學習</span>' : '') + (m.model_routing.confidence > 0 ? ' <span class="routing-confidence">信心 ' + Math.round(m.model_routing.confidence * 100) + '%</span>' : '') + '</div>' : ''}
+      <div class="mission-actions">
+        <button class="btn btn-ghost" style="flex:1; background:var(--bg); border:1px solid var(--border2);" onclick="runMissionNow('${m.id}')">
+          ⚡ 立即執行
+        </button>
+        <button class="btn btn-ghost" style="flex:1" onclick="toggleMission('${m.id}', '${m.status}')">
+          ${m.status === 'enabled' ? '⏸️ 暫停' : '▶️ 啟動'}
+        </button>
+        <button class="btn btn-ghost" style="flex:1" onclick="showReports('${m.id}', '${m.topic}')">
+          📂 檢視
+        </button>
+        <button class="btn btn-danger" style="flex:0; width:40px;" onclick="deleteMission('${m.id}')">
+          🗑️
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function createMission() {
+  const topic = document.getElementById('mission-topic').value.trim();
+  const reqs  = document.getElementById('mission-reqs').value.trim();
+  const freq  = document.getElementById('mission-freq').value;
+
+  if (!topic || !reqs) {
+    alert('請填寫主題與要求');
+    return;
+  }
+
+  try {
+    const resp = await fetch('/api/missions', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ topic, requirements: reqs, frequency: parseInt(freq) })
+    });
+    if (resp.ok) {
+      const result = await resp.json();
+      const newMission = result.mission;
+
+      closeModal('new-mission-modal');
+      document.getElementById('mission-topic').value = '';
+      document.getElementById('mission-reqs').value = '';
+
+      // ✅ 建立後立即觸發執行（不等排程器，確保立即通知）
+      if (newMission && newMission.id) {
+        try {
+          const runResp = await fetch(`/api/missions/${newMission.id}/run`, { method: 'POST' });
+          const runData = await runResp.json();
+          if (!runResp.ok) {
+            console.warn('立即執行任務失敗：', runData.error || runData.message);
+          }
+        } catch (runErr) {
+          console.warn('觸發立即執行時連線失敗：', runErr);
+        }
+      }
+
+      await showMissionDashboard();
+    } else {
+      const errData = await resp.json().catch(() => ({}));
+      alert('建立任務失敗：' + (errData.error || resp.statusText));
+    }
+  } catch (e) {
+    alert('建立任務失敗：' + e.message);
+  }
+}
+
+async function toggleMission(mid, currentStatus) {
+  const newStatus = currentStatus === 'enabled' ? 'disabled' : 'enabled';
+  try {
+    await fetch(`/api/missions/${mid}`, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ status: newStatus })
+    });
+    await loadMissions();
+  } catch (e) {
+    alert('切換狀態失敗');
+  }
+}
+
+async function deleteMission(mid) {
+  if (!confirm('確定刪除此任務嗎？')) return;
+  try {
+    await fetch(`/api/missions/${mid}`, { method: 'DELETE' });
+    await loadMissions();
+  } catch (e) {
+    alert('刪除失敗');
+  }
+}
+
+async function showReports(mid, topic) {
+  const res = await fetch(`/api/missions/${mid}/reports`);
+  const data = await res.json();
+  
+  const container = document.getElementById('mission-list-container');
+  const originalHTML = container.innerHTML; // 備份
+  
+  let html = `<div style="margin-bottom:15px;"><button class="btn btn-ghost" onclick="loadMissions()"><- 返回任務列表</button></div>`;
+  html += `<h4 style="margin-bottom:10px;">任務報告：${topic}</h4>`;
+  
+  if (!data.reports || data.reports.length === 0) {
+    html += '<div style="text-align:center;padding:20px;color:var(--text3)">尚無報告產出</div>';
+  } else {
+    html += `<div style="display:flex;flex-direction:column;gap:6px;">`;
+    data.reports.forEach(f => {
+      html += `<button class="btn btn-ghost" style="text-align:left;justify-content:flex-start;" onclick="viewReport('${mid}', '${f.filename}')">📄 ${f.filename}</button>`;
+    });
+    html += `</div>`;
+  }
+  
+  container.innerHTML = html;
+}
+
+async function runMissionNow(mid) {
+  try {
+    // 讀取目前選中的 provider 與 model，帶入手動觸發
+    const provider = document.getElementById('mode-select').value;
+    let model_name = null;
+    const info = providersInfo[provider];
+    const isLocal = info && info.is_local;
+    const hasModels = info && info.models && info.models.length > 0;
+    const selId = isLocal ? 'model-select' : (!isLocal && hasModels ? 'provider-model-select' : null);
+    const sel = selId ? document.getElementById(selId) : null;
+    if (sel) model_name = sel.value;
+
+    const body = { provider };
+    if (model_name) body.model_name = model_name;
+
+    const res = await fetch(`/api/missions/${mid}/run`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (res.ok) {
+      // 顯示非阻塞提示而非 alert
+      showToast('⚡ 任務已啟動，系統工具列將顯示通知');
+    } else {
+      showToast('❌ 啟動失敗：' + (data.error || data.message), 'error');
+    }
+  } catch (e) {
+    showToast('❌ 連線失敗：' + e.message, 'error');
+  }
+}
+
+/** 非阻塞的輕量 Toast 提示（不使用 alert） */
+function showToast(msg, type = 'info') {
+  let toast = document.getElementById('app-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'app-toast';
+    toast.style.cssText = [
+      'position:fixed', 'bottom:24px', 'left:50%', 'transform:translateX(-50%)',
+      'background:var(--surface)', 'color:var(--text)', 'border:1px solid var(--border2)',
+      'border-radius:8px', 'padding:10px 20px', 'font-size:13px', 'z-index:9999',
+      'box-shadow:0 4px 16px rgba(0,0,0,.18)', 'transition:opacity .3s', 'pointer-events:none'
+    ].join(';');
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.borderColor = type === 'error' ? '#e53e3e' : 'var(--border2)';
+  toast.style.opacity = '1';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+}
+function viewReport(mid, filename) {
+  const htmlFile = filename.replace(/\.md$/, '.html');
+  window.open(`/reports/${mid}/${htmlFile}`, '_blank');
+}
+async function showMemory() {
+  console.log("正在開啟長期記憶檢視器...");
+  openModal('memory-modal');
+  const container = document.getElementById('memory-content');
+  container.innerHTML = `
+    <div style="text-align:center;padding:20px;color:var(--text3)">
+      <div class="dots" style="justify-content:center;margin-bottom:10px"><span></span><span></span><span></span></div>
+      正在從伺服器讀取記憶數據...
+    </div>`;
+  
+  try {
+    // 加入時間戳避免瀏覽器快取
+    const res = await fetch('/api/memory?t=' + Date.now());
+    
+    if (!res.ok) {
+        throw new Error(`伺服器回應錯誤 (HTTP ${res.status})`);
+    }
+    
+    const data = await res.json();
+    console.log("成功取得記憶數據:", data);
+    
+    if (data.error) {
+        throw new Error(data.error);
+    }
+    
+    if (!data.memories || data.memories.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center;padding:60px 20px;color:var(--text3)">
+          <div style="font-size:40px;margin-bottom:10px;opacity:0.3">🧠</div>
+          <div>目前尚無長期記憶內容。</div>
+          <p style="font-size:11px;margin-top:10px;opacity:0.6">提示：當 AI 發現新規則或修正錯誤時，會自動存入長期記憶。</p>
+          ${data.message ? `<div style="margin-top:20px;padding:10px;background:rgba(192,57,43,.14);border-radius:4px;font-size:11px;color:#ff8f80;border:1px solid rgba(220,80,60,.4)">Debug: ${data.message}</div>` : ''}
+        </div>`;
+      return;
+    }
+    
+    const listHtml = data.memories.map(m => {
+        const content = String(m.content || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const typeLabel = m.type === 'long' ? '長期保留' : m.type;
+        return `
+          <div class="mission-card" style="border-left: 4px solid var(--accent); margin-bottom: 16px; animation: fadeUp 0.3s ease; box-shadow: var(--shadow);">
+            <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">
+              <span style="font-size: 11px; color: var(--text3); font-family: var(--mono); font-weight: 500;">📅 ${m.time}</span>
+              <span class="status-badge status-enabled" style="font-size: 10px; padding: 2px 8px; background: rgba(46,122,79,.22); color: #63d69a;">${typeLabel}</span>
+            </div>
+            <div style="font-size: 13.5px; color: var(--text); white-space: pre-wrap; line-height: 1.6; background: var(--bg); padding: 12px; border-radius: 6px; border: 1px solid var(--border2);">${content}</div>
+          </div>
+        `;
+    }).join('');
+    
+    container.innerHTML = `
+        <div style="margin-bottom:15px; font-size:12px; color:var(--text3); display:flex; justify-content:space-between; align-items:center;">
+            <span>總計 ${data.count} 筆記憶</span>
+            <button class="btn btn-ghost" style="width:auto; padding:4px 8px; font-size:10px;" onclick="showMemory()">🔄 重新整理</button>
+        </div>
+        ${listHtml}
+    `;
+    
+  } catch (e) {
+    console.error("載入長期記憶失敗:", e);
+    container.innerHTML = `
+      <div style="text-align:center;padding:40px 20px;color:var(--red)">
+        <div style="font-size:30px;margin-bottom:10px">❌</div>
+        <div style="font-weight:600">載入失敗</div>
+        <p style="font-size:12px;margin-top:8px">${e.message}</p>
+        <button class="btn btn-ghost" style="margin-top:20px" onclick="showMemory()">點擊重試</button>
+      </div>`;
+  }
+}
+</script>
+<script>
+// ── 對話歷史 ──
+async function loadConversationList() {
+  const container = document.getElementById('conversation-list');
+  if (!container) return;
+  try {
+    const res = await fetch('/api/conversations/list');
+    const data = await res.json();
+    const convs = data.conversations || [];
+    if (convs.length === 0) {
+      container.innerHTML = '<div style="font-size:11px;color:var(--text3);padding:4px 8px">（尚無歷史對話）</div>';
+      return;
+    }
+    container.innerHTML = convs.map(c => {
+      const time = c.created_at ? c.created_at.slice(11, 19) : '';
+      return `<div class="conv-item" onclick="restoreConversation('${c.id}')" title="${c.topic}">
+        <span>📄</span>
+        <span class="conv-topic">${esc(c.topic)}</span>
+        <span class="conv-meta">${c.message_count}則</span>
+        <button class="conv-del" onclick="event.stopPropagation();deleteConversation('${c.id}')" title="刪除">✕</button>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<div style="font-size:11px;color:var(--red);padding:4px 8px">載入失敗</div>';
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function restoreConversation(convId) {
+  if (isRunning) { showToast('請等待目前對話完成後再操作', 'error'); return; }
+  if (!confirm('載入歷史對話將取代目前的對話內容，確定嗎？')) return;
+
+  try {
+    const res = await fetch(`/api/conversations/get?conv_id=${convId}`);
+    if (!res.ok) { showToast('載入歷史對話失敗', 'error'); return; }
+    const data = await res.json();
+
+    // 清空 session
+    await fetch('/api/session/clear', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({sid: SID})
+    });
+
+    // 注入到 session
+    const restoreRes = await fetch('/api/conversations/restore', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({sid: SID, conv_id: convId})
+    });
+    if (!restoreRes.ok) { showToast('還原對話失敗', 'error'); return; }
+
+    // 重建 UI
+    const wrap = document.getElementById('chat-wrap');
+    wrap.innerHTML = '';
+    hideEmpty();
+
+    const msgs = data.messages || [];
+    const wrap2 = document.getElementById('chat-wrap');
+    const batchEl = document.createDocumentFragment();
+    for (const m of msgs) {
+      const role = m.role;
+      const content = m.content || '';
+      if (role === 'user') {
+        const div  = document.createElement('div');
+        div.className = 'msg user';
+        div.innerHTML = `
+          <div class="msg-avatar">🧑</div>
+          <div class="msg-body">
+            <div class="msg-bubble">${esc(content).replace(/\n/g,'<br>')}</div>
+            <div class="msg-time">${now()}</div>
+          </div>`;
+        batchEl.appendChild(div);
+      } else if (role === 'assistant') {
+        if (m.tool_calls && m.tool_calls.length > 0) {
+          continue;
+        }
+        if (content) {
+          const div  = document.createElement('div');
+          div.className = 'msg assistant';
+          div.innerHTML = `
+            <div class="msg-avatar">⚡</div>
+            <div class="msg-body">
+              <div class="msg-bubble rendered">${md(content)}</div>
+              <div class="msg-time">${now()}</div>
+            </div>`;
+          batchEl.appendChild(div);
+        }
+      } else if (role === 'tool' && content) {
+        const div  = document.createElement('div');
+        div.className = 'tool-card';
+        div.innerHTML = `
+          <div class="tool-icon">${toolIcon(m.name || 'tool')}</div>
+          <div class="tool-body">
+            <div class="tool-name">${esc(m.name || 'tool')}</div>
+            <div class="tool-result">${esc(content.slice(0, 200))}</div>
+          </div>`;
+        batchEl.appendChild(div);
+      }
+    }
+    wrap2.appendChild(batchEl);
+    scrollBottom();
+
+    updateStatPanel();
+    updateCtxBar();
+    showToast('✅ 已還原歷史對話');
+    loadConversationList();
+  } catch (e) {
+    showToast('還原對話失敗：' + e.message, 'error');
+  }
+}
+
+async function deleteConversation(convId) {
+  if (!confirm('確定刪除此對話記錄嗎？')) return;
+  try {
+    const res = await fetch(`/api/conversations/delete?conv_id=${convId}`, { method: 'DELETE' });
+    if (res.ok) {
+      loadConversationList();
+      showToast('已刪除對話記錄');
+    }
+  } catch (e) {
+    showToast('刪除失敗', 'error');
+  }
+}
+
+// 在對話完成後自動刷新歷史列表
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(loadConversationList, 500);
+  setInterval(loadConversationList, 30000);
+});
+
+// Patch: 在對話完成後刷新歷史列表
+(function() {
+  const origSetRunning = setRunning;
+  window.setRunning = function(v) {
+    origSetRunning(v);
+    if (!v) {
+      setTimeout(loadConversationList, 2000);
+    }
+  };
+})();
+</script>

@@ -1,0 +1,13 @@
+{
+  "id": "015_summarization",
+  "type": "tool",
+  "description": "長內容摘要：抓取長網頁後產出精簡摘要",
+  "prompt": "Fetch a Wikipedia article about the Python programming language (https://en.wikipedia.org/wiki/Python_(programming_language)) and summarize it in 3-5 sentences.",
+  "max_steps": 5,
+  "conditions": [
+    {"type": "must_call_tool"},
+    {"type": "keyword_contains_any", "value": ["Python", "programming", "language", "Guido"]},
+    {"type": "response_length_min", "value": 100}
+  ],
+  "tags": ["tool", "summarize", "fetch"]
+}

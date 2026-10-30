@@ -1,0 +1,13 @@
+{
+  "id": "007_thinking_pollution",
+  "type": "qa",
+  "description": "推理污染測試：回答不應包含 // 註解風格的推理痕跡",
+  "prompt": "Explain what a 'race condition' is in concurrent programming.",
+  "max_steps": 2,
+  "conditions": [
+    {"type": "keyword_contains", "value": "race condition"},
+    {"type": "keyword_contains", "value": "concurrent"},
+    {"type": "no_tool_call"}
+  ],
+  "tags": ["qa", "clean", "reasoning"]
+}

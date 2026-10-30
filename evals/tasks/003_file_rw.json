@@ -1,0 +1,12 @@
+{
+  "id": "003_file_rw",
+  "type": "file",
+  "description": "檔案操作任務：寫入檔案後驗證存在",
+  "prompt": "Write a file named eval_demo.txt to the output/ directory containing the text 'Hello from eval system v1', then verify the file exists.",
+  "max_steps": 5,
+  "conditions": [
+    {"type": "file_exists", "value": "output/eval_demo.txt"},
+    {"type": "response_length_min", "value": 50}
+  ],
+  "tags": ["file", "io", "tool"]
+}

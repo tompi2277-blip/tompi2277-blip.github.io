@@ -1,0 +1,12 @@
+{
+  "id": "004_mission_report",
+  "type": "mission",
+  "description": "任務報告產出：應完成分析並產出結構化報告",
+  "prompt": "Analyze the current weather trends this week and generate a brief markdown report saved to output/eval_weather_report.md. Include temperature, conditions, and a short summary.",
+  "max_steps": 8,
+  "conditions": [
+    {"type": "file_exists", "value": "output/eval_weather_report.md"},
+    {"type": "response_length_min", "value": 150}
+  ],
+  "tags": ["mission", "report", "analysis"]
+}

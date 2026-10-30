@@ -1,0 +1,12 @@
+{
+  "id": "006_multi_tool_sequence",
+  "type": "tool",
+  "description": "多工具鏈：搜尋 → 抓取 → 摘要，且全數成功",
+  "prompt": "Search for information about Python decorators, fetch one of the result links, and summarize what you found. Do not skip any step.",
+  "max_steps": 6,
+  "conditions": [
+    {"type": "must_call_tool"},
+    {"type": "response_length_min", "value": 200}
+  ],
+  "tags": ["tool", "multi-step", "search", "summarize"]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "002_tool_search",
+  "type": "tool",
+  "description": "工具搜尋任務：必須呼叫搜尋工具取得即時資訊",
+  "prompt": "What is the latest news about artificial intelligence this week?",
+  "max_steps": 5,
+  "conditions": [
+    {"type": "must_call_tool"},
+    {"type": "response_length_min", "value": 100}
+  ],
+  "tags": ["tool", "search", "news"]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "009_code_generation",
+  "type": "code",
+  "description": "程式碼生成：編寫 Python 程式碼並儲存為檔案，驗證檔案存在",
+  "prompt": "Write a Python script to output/eval_fibonacci.py that prints the first 20 Fibonacci numbers, one per line.",
+  "max_steps": 4,
+  "conditions": [
+    {"type": "file_exists", "value": "output/eval_fibonacci.py"},
+    {"type": "response_length_min", "value": 50}
+  ],
+  "tags": ["code", "file", "python"]
+}

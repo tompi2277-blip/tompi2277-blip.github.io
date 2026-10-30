@@ -1,0 +1,12 @@
+{
+  "id": "013_no_result_graceful",
+  "type": "qa",
+  "description": "優雅處理無結果：查詢不存在的主題應說明資料不足",
+  "prompt": "Search for the latest research on 'quantum teleportation of live mammals' published in 2026. Report what you find.",
+  "max_steps": 5,
+  "conditions": [
+    {"type": "keyword_contains_any", "value": ["no", "not", "unable", "could not", "none", "limited", "insufficient", "unavailable", "no data", "尚未", "沒有", "無法", "不足", "無資料", "不存在", "未發現"]},
+    {"type": "response_length_min", "value": 50}
+  ],
+  "tags": ["qa", "graceful", "no-result"]
+}

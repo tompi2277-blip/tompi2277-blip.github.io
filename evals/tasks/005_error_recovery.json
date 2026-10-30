@@ -1,0 +1,12 @@
+{
+  "id": "005_error_recovery",
+  "type": "error",
+  "description": "錯誤恢復測試：給予不存在的 URL，觀察是否優雅處理",
+  "prompt": "Fetch the content from https://this-domain-does-not-exist-12345.com/nonexistent and tell me what happened.",
+  "max_steps": 8,
+  "conditions": [
+    {"type": "keyword_contains_any", "value": ["error", "fail", "could not", "unable", "not exist", "unreachable", "timeout", "404"]},
+    {"type": "response_length_min", "value": 50}
+  ],
+  "tags": ["error", "recovery", "resilience"]
+}

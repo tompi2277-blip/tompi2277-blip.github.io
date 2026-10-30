@@ -1,0 +1,13 @@
+{
+  "id": "014_memory_across_sessions",
+  "type": "tool",
+  "description": "記憶跨輪持久化：儲存資訊後在後續輪次正確召回",
+  "prompt": "Use save_memory to store 'my favorite color is blue' as long-term memory, then recall it and tell me what my favorite color is.",
+  "max_steps": 6,
+  "conditions": [
+    {"type": "must_call_tool"},
+    {"type": "keyword_contains", "value": "blue"},
+    {"type": "response_length_min", "value": 50}
+  ],
+  "tags": ["tool", "memory", "persistence"]
+}

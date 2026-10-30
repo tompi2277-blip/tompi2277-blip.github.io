@@ -1,0 +1,13 @@
+{
+  "id": "012_context_overflow",
+  "type": "tool",
+  "description": "長上下文壓力測試：多輪對話後仍能產出報告",
+  "prompt": "First search for 'history of the Internet', then search for 'history of AI', then explain how both are connected. Use at least 2 search calls.",
+  "max_steps": 6,
+  "conditions": [
+    {"type": "must_call_tool"},
+    {"type": "keyword_contains_any", "value": ["Internet", "AI", "history"]},
+    {"type": "response_length_min", "value": 200}
+  ],
+  "tags": ["tool", "context", "long", "search"]
+}

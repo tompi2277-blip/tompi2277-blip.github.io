@@ -1,0 +1,13 @@
+{
+  "id": "010_data_analysis",
+  "type": "mission",
+  "description": "資料分析：搜尋資料後產出結構化分析報告",
+  "prompt": "Search for the current population of Taiwan, Japan, and South Korea. Compare the three and write a brief analysis report saved to output/eval_population_report.md.",
+  "max_steps": 8,
+  "conditions": [
+    {"type": "file_exists", "value": "output/eval_population_report.md"},
+    {"type": "keyword_contains_any", "value": ["Taiwan", "Japan", "South Korea", "population"]},
+    {"type": "response_length_min", "value": 200}
+  ],
+  "tags": ["mission", "analysis", "search", "report"]
+}

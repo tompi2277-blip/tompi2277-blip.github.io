@@ -1,0 +1,423 @@
+{
+  "購物": {
+    "sites": [
+      "mobile01.com",
+      "techbang.com",
+      "pcstore.com.tw",
+      "shopee.tw",
+      "pchome.com.tw",
+      "eclife.com.tw",
+      "amazon.com",
+      "reddit.com/r/BuyItForLife",
+      "reddit.com/r/frugalmalefashion",
+      "theverge.com/reviews",
+      "wirecutter.com",
+      "rtings.com"
+    ],
+    "keywords": [
+      "買", "推薦", "比較", "評測", "CP值", "哪款", "開箱",
+      "耳機", "手機", "筆電"
+    ],
+    "rss": [
+      "https://news.google.com/rss/search?q=開箱+評測&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://feeds.feedburner.com/techbang",
+      "https://www.theverge.com/rss/index.xml",
+      "https://www.reddit.com/r/BuyItForLife/.rss"
+    ]
+  },
+  "金融": {
+    "sites": [
+      "cnyes.com",
+      "moneydj.com",
+      "investing.com",
+      "finance.yahoo.com",
+      "tw.stock.yahoo.com",
+      "money.udn.com",
+      "bloomberg.com",
+      "reuters.com/finance",
+      "marketwatch.com",
+      "cnbc.com",
+      "wsj.com",
+      "ft.com"
+    ],
+    "keywords": [
+      "股票", "ETF", "黃金", "美元", "匯率", "基金",
+      "投資", "指數", "漲跌", "盎司"
+    ],
+    "rss": [
+      "https://www.cnyes.com/rss/cat/tw_stock",
+      "https://www.cnyes.com/rss/cat/forex",
+      "https://news.google.com/rss/search?q=台股+股市&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://feeds.reuters.com/reuters/businessNews",
+      "https://feeds.bloomberg.com/markets/news.rss",
+      "https://www.cnbc.com/id/10000664/device/rss/rss.html"
+    ]
+  },
+  "科技": {
+    "sites": [
+      "ithome.com.tw",
+      "techbang.com",
+      "technews.tw",
+      "inside.com.tw",
+      "theverge.com",
+      "arstechnica.com",
+      "wired.com",
+      "techcrunch.com",
+      "engadget.com",
+      "9to5mac.com",
+      "androidcentral.com",
+      "reddit.com/r/technology"
+    ],
+    "keywords": [
+      "程式", "AI", "晶片", "軟體", "硬體", "科技",
+      "開發", "雲端", "資安"
+    ],
+    "rss": [
+      "https://www.ithome.com.tw/rss",
+      "https://technews.tw/feed/",
+      "https://news.google.com/rss/search?q=AI+科技+台灣&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://techcrunch.com/feed/",
+      "https://www.theverge.com/rss/index.xml",
+      "https://arstechnica.com/feed/",
+      "https://www.wired.com/feed/rss"
+    ]
+  },
+  "AI與科技發展": {
+    "sites": [
+      "technews.tw",
+      "ithome.com.tw",
+      "inside.com.tw",
+      "techcrunch.com",
+      "theverge.com",
+      "venturebeat.com",
+      "wired.com",
+      "arstechnica.com",
+      "news.ycombinator.com",
+      "reddit.com/r/MachineLearning",
+      "huggingface.co",
+      "github.com"
+    ],
+    "keywords": [
+      "AI", "模型", "模型發布", "開源", "論文", "機器學習",
+      "深度學習", "LLM", "OpenAI", "Anthropic", "Gemini",
+      "release", "paper", "open-source"
+    ],
+    "rss": [
+      "https://technews.tw/feed/",
+      "https://news.google.com/rss/search?q=AI+model+release+open+source&hl=en-US&gl=US&ceid=US:en",
+      "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "https://venturebeat.com/category/ai/feed/",
+      "https://www.theverge.com/rss/index.xml",
+      "https://news.ycombinator.com/rss",
+      "https://www.reddit.com/r/MachineLearning/.rss",
+      "https://arstechnica.com/feed/"
+    ]
+  },
+  "美國經濟數據": {
+    "sites": [
+      "tradingeconomics.com",
+      "bls.gov",
+      "bea.gov",
+      "census.gov",
+      "fred.stlouisfed.org",
+      "finance.yahoo.com",
+      "marketwatch.com",
+      "cnbc.com",
+      "reuters.com/markets",
+      "bloomberg.com"
+    ],
+    "keywords": [
+      "CPI", "非農", "失業率", "GDP", "零售銷售",
+      "初領失業金", "消費者信心", "PMI", "利率決議",
+      "fed", "聯準會", "經濟數據", "通膨", "PPI",
+      "housing", "jobless", "inflation"
+    ],
+    "rss": [
+      "https://www.bls.gov/rss/bls_news_release.xml",
+      "https://news.google.com/rss/search?q=US+economic+data+CPI+payrolls&hl=en-US&gl=US&ceid=US:en",
+      "https://feeds.reuters.com/reuters/businessNews",
+      "https://www.marketwatch.com/rss/topstories",
+      "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "https://feeds.bloomberg.com/markets/news.rss"
+    ]
+  },
+  "新聞": {
+    "sites": [
+      "udn.com",
+      "cna.com.tw",
+      "ltn.com.tw",
+      "ettoday.net",
+      "tw.news.yahoo.com",
+      "bbc.com",
+      "cnn.com",
+      "abc.com",
+      "nytimes.com",
+      "reuters.com",
+      "apnews.com",
+      "theguardian.com",
+      "reddit.com/r/worldnews",
+      "reddit.com/r/news"
+    ],
+    "keywords": [
+      "新聞", "時事", "政治", "社會", "今天", "最新", "發生"
+    ],
+    "rss": [
+      "https://www.cna.com.tw/rss/aall.aspx",
+      "https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://feeds.bbci.co.uk/zhongwen/trad/rss.xml",
+       "https://news.google.com/rss/search?q=site:cnn.com&hl=en-US&gl=US&ceid=US:en",
+      "https://feeds.reuters.com/reuters/topNews",
+      "https://feeds.apnews.com/rss/apf-topnews",
+      "https://www.theguardian.com/world/rss",
+      "https://www.reddit.com/r/worldnews/.rss"
+    ]
+  },
+  "教學": {
+    "sites": [
+      "stackoverflow.com",
+      "github.com",
+      "medium.com",
+      "ithelp.ithome.com.tw",
+      "docs.python.org",
+      "w3schools.com",
+      "zhihu.com",
+      "juejin.cn",
+      "csdn.net",
+      "dev.to",
+      "freecodecamp.org",
+      "reddit.com/r/learnprogramming",
+      "reddit.com/r/programming"
+    ],
+    "keywords": [
+      "怎麼做", "教學", "入門", "語法", "範例", "如何", "debug", "錯誤"
+    ],
+    "rss": [
+      "https://news.ycombinator.com/rss",
+      "https://medium.com/feed/tag/programming",
+      "https://dev.to/feed",
+      "https://www.freecodecamp.org/news/rss/",
+      "https://www.reddit.com/r/programming/.rss"
+    ]
+  },
+  "旅遊": {
+    "sites": [
+      "tripadvisor.com.tw",
+      "travel.ettoday.net",
+      "kkday.com",
+      "klook.com",
+      "liontravel.com",
+      "lonelyplanet.com",
+      "tripadvisor.com",
+      "travelandleisure.com",
+      "cntraveler.com",
+      "reddit.com/r/travel",
+      "reddit.com/r/solotravel"
+    ],
+    "keywords": [
+      "旅遊", "行程", "景點", "住宿", "機票", "出發", "玩"
+    ],
+    "rss": [
+      "https://news.google.com/rss/search?q=旅遊+景點+台灣&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://travel.ettoday.net/rss.xml",
+      "https://www.lonelyplanet.com/news/feed/atom/",
+      "https://www.reddit.com/r/travel/.rss"
+    ]
+  },
+  "美食": {
+    "sites": [
+      "ichef.com.tw",
+      "eatable.me",
+      "tasteme.tw",
+      "foodpanda.com.tw",
+      "ubereats.com",
+      "openrice.com",
+      "eater.com",
+      "seriouseats.com",
+      "reddit.com/r/food",
+      "reddit.com/r/Cooking",
+      "bonappetit.com",
+      "foodnetwork.com"
+    ],
+    "keywords": [
+      "餐廳", "美食", "好吃", "推薦吃", "食記", "料理",
+      "外送", "菜單", "小吃", "餐廳推薦"
+    ],
+    "rss": [
+      "https://news.google.com/rss/search?q=美食+餐廳+台灣&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://www.seriouseats.com/feeds/all.xml",
+      "https://www.eater.com/rss/index.xml",
+      "https://www.reddit.com/r/food/.rss"
+    ]
+  },
+  "醫療健康": {
+    "sites": [
+      "heho.com.tw",
+      "commonhealth.com.tw",
+      "health.udn.com",
+      "medpartner.club",
+      "mohw.gov.tw",
+      "webmd.com",
+      "healthline.com",
+      "mayoclinic.org",
+      "nih.gov",
+      "cdc.gov",
+      "reddit.com/r/Health"
+    ],
+    "keywords": [
+      "症狀", "藥物", "醫院", "診所", "治療", "健康",
+      "疾病", "副作用", "營養", "減重"
+    ],
+    "rss": [
+      "https://www.commonhealth.com.tw/rss/rss.aspx",
+      "https://news.google.com/rss/search?q=健康+醫療&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://www.webmd.com/rss/rss.aspx?rss=1",
+      "https://tools.cdc.gov/api/v2/resources/media/316422.rss"
+    ]
+  },
+  "法律": {
+    "sites": [
+      "legis.ly.gov.tw",
+      "law.moj.gov.tw",
+      "lawtw.com",
+      "law.cornell.edu",
+      "scotusblog.com",
+      "reddit.com/r/legaladvice"
+    ],
+    "keywords": [
+      "法律", "條文", "訴訟", "合約", "著作權",
+      "違法", "罰則", "法規", "判決"
+    ],
+    "rss": [
+      "https://news.google.com/rss/search?q=法律+判決+台灣&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://www.scotusblog.com/feed/"
+    ]
+  },
+  "房產": {
+    "sites": [
+      "591.com.tw",
+      "sinyi.com.tw",
+      "yungching.com.tw",
+      "h.591.com.tw",
+      "realty.udn.com",
+      "zillow.com",
+      "realtor.com",
+      "reddit.com/r/RealEstate",
+      "reddit.com/r/realestateinvesting"
+    ],
+    "keywords": [
+      "房價", "租屋", "買房", "坪數", "公設",
+      "重劃區", "捷運宅", "房市", "預售屋"
+    ],
+    "rss": [
+      "https://news.google.com/rss/search?q=房價+房市+台灣&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "https://realty.udn.com/rss/news/cate/1008",
+      "https://www.reddit.com/r/RealEstate/.rss"
+    ]
+  },
+  "交通": {
+    "sites": [
+      "ebus.gov.taipei",
+      "businfo.ntpc.gov.tw",
+      "transitguru.tw",
+      "google.com/maps",
+      "rome2rio.com",
+      "reddit.com/r/transit"
+    ],
+    "keywords": [
+      "公車", "捷運", "交通", "路線", "班次",
+      "轉乘", "幾號公車", "怎麼搭", "搭車", "時刻表"
+    ],
+    "rss": [
+      "https://news.google.com/rss/search?q=捷運+交通+台灣&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+    ]
+  },
+  "天氣": {
+    "sites": [
+      "cwb.gov.tw",
+      "weather.gov.tw",
+      "accuweather.com",
+      "windy.com",
+      "weather.com",
+      "weather.gov",
+      "wunderground.com"
+    ],
+    "keywords": [
+      "天氣", "氣溫", "下雨", "降雨", "濕度",
+      "風速", "預報", "穿什麼", "今天天氣"
+    ],
+    "rss": []
+  },
+  "程式開發": {
+    "sites": [
+      "stackoverflow.com",
+      "github.com",
+      "zhihu.com",
+      "juejin.cn",
+      "csdn.net",
+      "docs.python.org",
+      "medium.com",
+      "dev.to",
+      "hackernews.com",
+      "reddit.com/r/Python",
+      "reddit.com/r/MachineLearning",
+      "huggingface.co"
+    ],
+    "keywords": [
+      "GARCH", "numpy", "pandas", "matplotlib", "演算法",
+      "金融模型", "程式錯誤", "實作", "NaN", "overflow",
+      "模擬", "隨機布朗運動"
+    ],
+    "rss": [
+      "https://news.ycombinator.com/rss",
+      "https://github.blog/feed/",
+      "https://dev.to/feed",
+      "https://www.reddit.com/r/Python/.rss",
+      "https://www.reddit.com/r/MachineLearning/.rss"
+    ]
+  },
+  "娛樂": {
+    "sites": [
+      "ign.com",
+      "gamespot.com",
+      "imdb.com",
+      "rottentomatoes.com",
+      "variety.com",
+      "hollywoodreporter.com",
+      "reddit.com/r/movies",
+      "reddit.com/r/gaming",
+      "reddit.com/r/television"
+    ],
+    "keywords": [
+      "電影", "遊戲", "影集", "動漫", "Netflix",
+      "串流", "上映", "評分", "預告"
+    ],
+    "rss": [
+      "https://www.ign.com/articles?tags=all&feed=true",
+      "https://variety.com/feed/",
+      "https://www.reddit.com/r/movies/.rss",
+      "https://www.reddit.com/r/gaming/.rss"
+    ]
+  },
+  "體育": {
+    "sites": [
+      "espn.com",
+      "bleacherreport.com",
+      "nba.com",
+      "nfl.com",
+      "mlb.com",
+      "reddit.com/r/sports",
+      "reddit.com/r/nba",
+      "udn.com/sport"
+    ],
+    "keywords": [
+      "NBA", "MLB", "NFL", "球賽", "比分",
+      "冠軍", "轉播", "運動"
+    ],
+    "rss": [
+      "https://www.espn.com/espn/rss/news",
+      "https://bleacherreport.com/articles/feed",
+      "https://www.reddit.com/r/nba/.rss",
+      "https://news.google.com/rss/search?q=NBA+球賽&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+    ]
+  }
+}

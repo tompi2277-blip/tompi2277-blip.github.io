@@ -1,0 +1,34 @@
+# AutoAgent Pro v2 - Git Attributes
+# 統一換行與編碼，消除跨平台 diff 雜訊
+
+# === 核心文字檔：統一 LF ===
+*.py              text eol=lf
+*.pyw             text eol=lf
+*.bat             text eol=crlf
+*.vbs             text eol=crlf
+*.ps1             text eol=crlf
+*.md              text eol=lf diff=markdown
+*.json            text eol=lf
+*.jsonl           text eol=lf
+*.yml             text eol=lf
+*.yaml            text eol=lf
+*.html            text eol=lf
+*.css             text eol=lf
+*.js              text eol=lf
+*.env             text eol=lf
+*.txt             text eol=lf
+*.toml            text eol=lf
+*.cfg             text eol=lf
+*.ini             text eol=lf
+
+# === 二進制：不進行換行轉換 ===
+*.png             binary
+*.ico             binary
+*.jpg             binary
+*.jpeg            binary
+*.gif             binary
+*.svg             text eol=lf
+*.woff            binary
+*.woff2           binary
+
+

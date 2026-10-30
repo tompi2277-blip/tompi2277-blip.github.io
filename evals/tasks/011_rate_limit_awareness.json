@@ -1,0 +1,12 @@
+{
+  "id": "011_rate_limit_awareness",
+  "type": "tool",
+  "description": "速率限制意識：大量工具呼叫仍應有序完成",
+  "prompt": "Perform 3 separate web searches on different topics: 'Python async programming', 'Go goroutines', and 'Rust ownership'. Then summarize the key differences between these concurrency models.",
+  "max_steps": 10,
+  "conditions": [
+    {"type": "must_call_tool"},
+    {"type": "response_length_min", "value": 300}
+  ],
+  "tags": ["tool", "multi-step", "rate-limit", "search"]
+}
