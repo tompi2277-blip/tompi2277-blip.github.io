@@ -219,8 +219,13 @@ def fetch_openapi_revenue(codes):
             continue
         try:
             roc_ym = str(row.get("資料年月", ""))
-            y, m = int(roc_ym[:3]) + 1911, roc_ym[3:5]
-            pub = f"{y}-{m}-10 08:00"  # 月營收每月10日前公告，以資料年月標記
+            y, m = int(roc_ym[:3]) + 1911, int(roc_ym[3:5])
+            # v1.14.4 修復：資料年月=資料所屬月份（如 11510=10月營收），但公告日是
+            # 「次月10日前」（證交所規定）。舊版直接以資料年月標 10 日 → 10 月營收
+            # 被標成 2026-10-10，實際公布 2026-11-10，衰減基準差 31 天，mid 窗
+            # （半衰期 30 天）下證據權重被砍到 0.46 倍，全池月營收證據系統性低估。
+            pub_y, pub_m = (y, m + 1) if m < 12 else (y + 1, 1)
+            pub = f"{pub_y}-{pub_m:02d}-10 08:00"
         except (ValueError, IndexError):
             pub = datetime.now().strftime("%Y-%m-%d %H:%M")
         try:
