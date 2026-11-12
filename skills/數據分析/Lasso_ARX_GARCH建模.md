@@ -1,10 +1,11 @@
 ---
-name: Lasso ARX-GARCH 建模 v1.0
+name: Lasso ARX-GARCH 建模 v1.1
 description: |
   執行完整的 ARX-GARCH 時間序列建模流程，包含 Lasso 變數篩選、遞迴刪除不顯著變數、六種 GARCH 模型比較與 ARCH LM 殘差檢定，並以 EViews 風格輸出結果。當使用者提供時間序列資料並要求建立 GARCH 模型、ARX-GARCH 模型、波動率模型、條件異質性模型，或提到 Lasso 篩選變數、模型比較、SIC 選模時，一律使用此技能。即使使用者只說「幫我跑 GARCH」、「建一個波動率模型」、「用 Lasso 選變數再跑 GARCH」也應觸發此技能。學術來源請參閱 references/lasso_arx_garch_sources.md（Tibshirani 1996, Bollerslev 1986, Nelson 1991 等）。
 compatibility:
 - opencode>=1.0
 changelog:
+- 'v1.1: 補 y 輸入口徑揭露（原版未定義報酬算法的隱性漏洞）：y 必須為呼叫端前處理的平穩序列，本技能不做價格→報酬轉換；股價建模建議 log return×100（與 GARCH 波動率分析線同尺度），其他尺度可估但須註明口徑；新增口徑紅線——與評分線（simple×100 pct＋扣Rf，fetch_risk_metrics.py）嚴禁同一輪混用'
 - 'v1.0: 初始版本，建立標準化技能結構'
 license: MIT
 allowed-tools:
@@ -16,8 +17,8 @@ allowed-tools:
 - save_memory
 - load_memory
 metadata:
-  version: '1.0'
-version: '1.0'
+  version: '1.1'
+version: '1.1'
 ---
 
 
@@ -43,6 +44,13 @@ version: '1.0'
 | `top_n` | Lasso 篩選變數數，預設 `20` |
 | `p_threshold` | 顯著水準，預設 `0.1` |
 | GARCH 階數 | 固定 `p=1, q=1` |
+
+### y 的口徑揭露（v1.1 起明確定義）
+
+- 本技能**不做價格→報酬轉換**：`y` 必須由呼叫端前處理成**平穩序列**（GARCH 建模前的最低要求，未平穩的原始價格屬「未經前處理的原始資料」，禁止輸入）
+- 股價建模建議 **log return ×100**（`r_t = ln(Close_t/Close_{t-1})×100`，與「GARCH 波動率分析」線同尺度；估出的 ω/σ 為 pct 尺度）
+- 餵入其他尺度（simple return、decimal、已去均值殘差）亦可估計，但**係數尺度隨之改變**，輸出報告時必須註明 y 的口徑
+- **口徑紅線**：與**評分線**（simple×100 pct＋扣 Rf 2%，`skills/scripts/fetch_risk_metrics.py`，產 `output/risk_metrics.json` 的 Alpha/Beta/Vol）**同一輪嚴禁混用數值**——本技能的輸出用於結構分析與選模，不得直接代入評分權重
 
 ---
 
@@ -565,8 +573,8 @@ results = run_lasso_arx_garch(
 ---
 
 ## 📌 版本資訊
-- **更新日期**：2026 年 04 月 28 日
-- **版本號**：v1.0
-- **主要變更**：初始版本，建立標準化技能結構
+- **更新日期**：2026 年 11 月 12 日
+- **版本號**：v1.1
+- **主要變更**：補 y 輸入口徑揭露（log return ×100 建議）與跨線混用紅線
 
 ---

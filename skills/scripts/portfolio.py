@@ -51,6 +51,21 @@ def _code(code):
     return c
 
 
+def _rm_lookup(risk_metrics, code):
+    """依代號取 risk_metrics 條目：先試 .TW，再試上櫃 .TWO。
+
+    v1.14.1：原版硬拼 f"{_code}.TW"，上櫃股（5274/6223/6274）在
+    risk_metrics 的鍵是 .TWO，會查無資料而被靜默降級成 beta=1.0、
+    vol=0.35 的預設值，軟權重失真且無警訊。
+    """
+    base = _code(code)
+    for suf in (".TW", ".TWO"):
+        rm = risk_metrics.get(f"{base}{suf}")
+        if isinstance(rm, dict):
+            return rm
+    return {}
+
+
 def pct_rank(values):
     """橫截面百分位（0~1），回傳與 values 等長的 np.array；NaN 保持 NaN。
 
@@ -168,7 +183,7 @@ def select_picks(cards, risk_metrics, tanh_threshold=TANH_THRESHOLD,
     """
     codes = list(cards)
     tanh_scored = [(c, cards[c].get("tanh")) for c in codes]
-    alpha_scored = [(c, (risk_metrics.get(f"{_code(c)}.TW") or {}).get("alpha"))
+    alpha_scored = [(c, _rm_lookup(risk_metrics, c).get("alpha"))
                     for c in codes]
 
     hard = []
@@ -230,12 +245,12 @@ def build_portfolio(cards, risk_metrics, tanh_threshold=TANH_THRESHOLD,
     # 橫截面分位：在「被選中的檔」內計算（避免未選檔稀釋分位）
     tanh_rank = pct_rank([cards[c].get("tanh") for c in picked_list])
     alpha_rank = pct_rank([
-        (risk_metrics.get(f"{_code(c)}.TW") or {}).get("alpha") for c in picked_list])
+        _rm_lookup(risk_metrics, c).get("alpha") for c in picked_list])
 
     raw, clamped = {}, []
     neg_alpha, alpha_none = [], []
     for i, c in enumerate(picked_list):
-        rm = risk_metrics.get(f"{_code(c)}.TW") or {}
+        rm = _rm_lookup(risk_metrics, c)
         a_raw = rm.get("alpha")
         if a_raw is None or _isnan(a_raw):
             alpha_none.append(c)

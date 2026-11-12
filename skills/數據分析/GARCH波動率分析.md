@@ -1,5 +1,5 @@
 ---
-name: GARCH 波動率分析 v1.0
+name: GARCH 波動率分析 v1.1
 description: '執行金融時間序列波動率分析。包含：
 
   ADF 平穩性檢定、AR(1)-GJR-GARCH(1,1,1) 模型擬合（Student''s t 分佈）、槓桿效應判斷。
@@ -7,11 +7,12 @@ description: '執行金融時間序列波動率分析。包含：
   數據來源支援 Yahoo Finance 直接抓取，或串接 get_stock_price 工具的本地數據。
 
   '
-version: '1.0'
+version: '1.1'
 tools_required:
 - run_garch
 - get_stock_price
 changelog:
+- 'v1.1: 補報酬口徑定義（原版未定義報酬算法的隱性漏洞）：明確本技能為 **log return ×100**（`r_t = ln(Close_t/Close_{t-1})×100`，唯一實作 skills/scripts/garch_engine.py），並新增口徑紅線——與評分線（simple×100 pct＋扣Rf，fetch_risk_metrics.py）嚴禁同一輪混用'
 - 'v1.0: 初始版本，建立標準化技能結構'
 license: MIT
 compatibility:
@@ -25,7 +26,7 @@ allowed-tools:
 - save_memory
 - load_memory
 metadata:
-  version: '1.0'
+  version: '1.1'
 ---
 
 
@@ -142,6 +143,12 @@ adf_pvalue >  0.05 → 資料非平穩，停止，告知用戶
 
 # 護欄機制
 
+## 報酬口徑（v1.1 起明確定義）
+
+- **報酬定義＝log return ×100**：`r_t = ln(Close_t / Close_{t-1}) × 100`，唯一實作 `skills/scripts/garch_engine.py`（模式 A/B 皆經此路徑，價格來源為 Adj Close）
+- 輸出的 μ/φ/ω/α/γ/β/ν 皆在此尺度：σ_t 單位為 pct（%），ν/α/γ/β 為量綱自由
+- **口徑紅線**：本線（log×100，波動結構分析）與**評分線**（simple×100 pct＋扣 Rf 2%，`skills/scripts/fetch_risk_metrics.py`，產 `output/risk_metrics.json` 的 Alpha/Beta/Vol）**同一輪嚴禁混用數值**——兩線的 beta/vol 數值不同（實測同視窗 vol 差約 1.9%）。要 Alpha/Beta 評分一律走評分線；本技能只用於波動結構（槓桿效應、持久性）解讀
+
 - **最小觀察值**：需至少 50 筆報酬率資料，建議 `start_date` 設定 2 年以上
 - **ADF 未通過**：直接回報用戶，禁止強行建模
 - **模型未收斂**：`model_diagnostics.converged == false` 時，需在結果中標註「模型可能未完全收斂，結果僅供參考」
@@ -157,8 +164,8 @@ adf_pvalue >  0.05 → 資料非平穩，停止，告知用戶
 ---
 
 ## 📌 版本資訊
-- **更新日期**：2026 年 04 月 28 日
-- **版本號**：v1.0
-- **主要變更**：初始版本，建立標準化技能結構
+- **更新日期**：2026 年 11 月 12 日
+- **版本號**：v1.1
+- **主要變更**：補報酬口徑定義（log return ×100）與跨線混用紅線
 
 ---
