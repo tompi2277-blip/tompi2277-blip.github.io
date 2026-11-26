@@ -292,9 +292,12 @@ def list_skills():
             and d not in SKILL_SCAN_EXCLUDE_DIRS
         ]
         for file in files:
-            if file.endswith(".md") and file not in (CORE_RULE_FILE, "README.md"):
-                rel_path = os.path.relpath(os.path.join(root, file), SKILLS_DIR)
-                skills.append(rel_path.replace("\\", "/"))
+            if not file.endswith(".md") or file == "README.md":
+                continue
+            rel_path = os.path.relpath(os.path.join(root, file), SKILLS_DIR).replace("\\", "/")
+            if rel_path == CORE_RULE_FILE.replace("\\", "/"):
+                continue
+            skills.append(rel_path)
     return {"skills": skills}
 
 

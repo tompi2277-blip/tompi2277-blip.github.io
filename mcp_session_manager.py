@@ -160,17 +160,25 @@ class SessionManager:
                     and d not in SKILL_SCAN_EXCLUDE_DIRS
                 ]
                 for file in files:
-                    if file.endswith(".md") and file not in (CORE_RULE_FILE, "README.md"):
-                        rel_path = os.path.relpath(os.path.join(root, file), SKILLS_DIR)
-                        all_skills.append(rel_path.replace("\\", "/"))
+                    if not file.endswith(".md") or file == "README.md":
+                        continue
+                    rel_path = os.path.relpath(os.path.join(root, file), SKILLS_DIR).replace("\\", "/")
+                    if rel_path == CORE_RULE_FILE.replace("\\", "/"):
+                        continue
+                    all_skills.append(rel_path)
             if all_skills:
                 full_prompt += "【可用專業技能清單】\n以下是你可以按需載入的技能，使用 load_skill 工具呼叫：\n\n"
                 for skill_file in all_skills:
                     path = os.path.join(SKILLS_DIR, skill_file)
                     try:
                         with open(path, "r", encoding="utf-8") as f:
-                            first_line = f.readline().strip().lstrip("#").strip()
-                    except Exception: first_line = "（無描述）"
+                            # 技能首行是 YAML 的 ---，改讀 frontmatter 的 name:
+                            first_line = next(
+                                (ln.split(":", 1)[1].strip() for ln in f if ln.startswith("name:")),
+                                "（無描述）",
+                            )
+                    except Exception:
+                        first_line = "（無描述）"
                     full_prompt += f"- {skill_file}：{first_line}\n"
                 full_prompt += "\n"
 
