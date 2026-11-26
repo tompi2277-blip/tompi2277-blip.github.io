@@ -128,10 +128,11 @@ def validate_skill(filepath: Path) -> List[str]:
 
 def main():
     skill_files = list(SKILLS_DIR.rglob("*.md"))
-    # Exclude templates, references, scripts and README
+    # Exclude templates, references, changelog, scripts and README
     skill_files = [f for f in skill_files 
                    if "templates" not in f.parts 
                    and "references" not in f.parts
+                   and "changelog" not in f.parts
                    and "scripts" not in f.parts
                    and f.name != "README.md"
                    and not f.name.startswith(".")]

@@ -8,6 +8,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SKILLS_DIR = os.path.join(BASE_DIR, "skills")
 AUTONOMOUS_SKILLS_DIR = os.path.join(SKILLS_DIR, "autonomous")
 SKILL_DRAFTS_DIR = os.path.join(SKILLS_DIR, "autonomous", "drafts")  # 草稿目錄：不掃描、不注入
+# 不參與技能掃描／自動注入／技能清單的子目錄名稱（只放文件資源與歷史紀錄，不是可執行技能）
+#   references → 技能附帶參考文件；templates → 任務模板；changelog → 版本變更紀錄
+SKILL_SCAN_EXCLUDE_DIRS = {"references", "templates", "changelog"}
 AUTONOMOUS_TOOLS_DIR  = os.path.join(BASE_DIR, "tools", "autonomous")
 CONVERSATIONS_DIR    = os.path.join(BASE_DIR, "conversations")  # 對話歷史儲存目錄
 

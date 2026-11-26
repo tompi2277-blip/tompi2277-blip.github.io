@@ -11,7 +11,7 @@ import re
 from logger import log
 from config import (
     SKILLS_DIR, CORE_RULE_FILE, SKILL_INJECT_TAG,
-    SKILL_DRAFTS_DIR,
+    SKILL_DRAFTS_DIR, SKILL_SCAN_EXCLUDE_DIRS,
     SKILL_TOOL_MAP,
     BASE_DIR,
 )
@@ -29,7 +29,11 @@ def auto_inject_skill(user_message: str, messages: list) -> None:
     NOISE = {"md", "功能說明", "核心能力", "系統自主技能", "使用說明", "注意事項"}
     scan_targets = []
     for root, dirs, files in os.walk(SKILLS_DIR):
-        dirs[:] = [d for d in dirs if os.path.join(root, d) != SKILL_DRAFTS_DIR]
+        dirs[:] = [
+            d for d in dirs
+            if os.path.join(root, d) != SKILL_DRAFTS_DIR
+            and d not in SKILL_SCAN_EXCLUDE_DIRS
+        ]
         for fname in files:
             if not fname.endswith(".md") or fname == "README.md":
                 continue

@@ -7,6 +7,7 @@ from datetime import datetime
 from logger import log
 from config import (
     SKILLS_DIR, CORE_RULE_FILE, SKILL_INJECT_TAG, SKILL_DRAFTS_DIR,
+    SKILL_SCAN_EXCLUDE_DIRS,
     SKILL_UNLOAD_KEEP_ROUNDS, SKILL_UNLOAD_ENABLED,
 )
 from memory_manager import load_long_memory, load_short_memory
@@ -153,7 +154,11 @@ class SessionManager:
         if os.path.exists(SKILLS_DIR):
             all_skills = []
             for root, dirs, files in os.walk(SKILLS_DIR):
-                dirs[:] = [d for d in dirs if os.path.join(root, d) != SKILL_DRAFTS_DIR]
+                dirs[:] = [
+                    d for d in dirs
+                    if os.path.join(root, d) != SKILL_DRAFTS_DIR
+                    and d not in SKILL_SCAN_EXCLUDE_DIRS
+                ]
                 for file in files:
                     if file.endswith(".md") and file not in (CORE_RULE_FILE, "README.md"):
                         rel_path = os.path.relpath(os.path.join(root, file), SKILLS_DIR)

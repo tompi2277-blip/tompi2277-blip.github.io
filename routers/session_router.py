@@ -25,7 +25,7 @@ from fastapi.responses import JSONResponse
 
 from config import (
     COMPRESS_RATIO,
-    SKILLS_DIR, CORE_RULE_FILE, SKILL_DRAFTS_DIR,
+    SKILLS_DIR, CORE_RULE_FILE, SKILL_DRAFTS_DIR, SKILL_SCAN_EXCLUDE_DIRS,
 )
 from core_engine import AgentCore
 from logger import log
@@ -286,7 +286,11 @@ def list_skills():
         return {"skills": []}
     skills = []
     for root, dirs, files in os.walk(SKILLS_DIR):
-        dirs[:] = [d for d in dirs if os.path.join(root, d) != SKILL_DRAFTS_DIR]
+        dirs[:] = [
+            d for d in dirs
+            if os.path.join(root, d) != SKILL_DRAFTS_DIR
+            and d not in SKILL_SCAN_EXCLUDE_DIRS
+        ]
         for file in files:
             if file.endswith(".md") and file not in (CORE_RULE_FILE, "README.md"):
                 rel_path = os.path.relpath(os.path.join(root, file), SKILLS_DIR)
