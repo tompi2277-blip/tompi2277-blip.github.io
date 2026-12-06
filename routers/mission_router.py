@@ -67,6 +67,7 @@ async def create_mission(request: Request):
         required_tool = (body.get("required_tool") or "").strip() or None
         required_tool_action = (body.get("required_tool_action") or "").strip() or None
         max_steps = body.get("max_steps") or None
+        schedule_time = (body.get("schedule_time") or "").strip() or None
         if not topic or not requirements:
             return JSONResponse({"error": "topic 與 requirements 必填"}, status_code=400)
         mission = _mission_mgr.add_mission(topic, requirements, frequency, skills,
@@ -76,7 +77,8 @@ async def create_mission(request: Request):
                                             provider_override=provider_override,
                                             required_tool=required_tool,
                                             required_tool_action=required_tool_action,
-                                            max_steps=max_steps)
+                                            max_steps=max_steps,
+                                            schedule_time=schedule_time)
         return {"ok": True, "mission": mission}
     except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=500)

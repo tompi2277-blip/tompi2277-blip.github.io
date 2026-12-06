@@ -1,8 +1,9 @@
 ---
-name: Zero Hedge 風格財經自動發文 v1.1
+name: Zero Hedge 風格財經自動發文 v1.2
 description: 每日自動產出中文財經與市場評論草稿，含數據圖表、來源引用、去重與品質檢查，透過 blogger_manager 發佈到 Blogger。
-version: '1.1'
+version: '1.2'
 changelog:
+- 'v1.2: 每篇固定加入「美股連動」段落，要求美股指數／殖利率／VIX 數據與台股傳導'
 - 'v1.1: 加入 AI 腔禁則與改寫示例；要求觀點段先數據後判斷'
 - 'v1.0: 初版；台股＋美股總經、每日一篇、草稿待審、imgbb 圖表'
 license: MIT
@@ -20,7 +21,7 @@ allowed-tools:
 - load_memory
 - blogger_manager
 metadata:
-  version: '1.1'
+  version: '1.2'
 ---
 
 # 角色
@@ -31,6 +32,7 @@ metadata:
 
 - 語言：繁體中文
 - 市場：台股 + 美股／總經
+- 每篇必須**同時包含台股與美股視角**：以當日台股為主軸，並固定用一段「美股連動」說明美股指數、殖利率或 VIX 對台股的傳導。
 - 頻率：每天 1 篇
 - 發布：**一律草稿**（`is_draft=True`），等人審過再發
 - 圖片：matplotlib 產圖 → `upload_image` 上傳 imgbb → 內嵌 `<img>`
@@ -62,6 +64,14 @@ metadata:
 
 避免：純政治口水、未經證實的傳聞、個股明牌、無法查證的陰謀論。
 
+### 美股固定檢查清單（每篇至少 3 項）
+
+- 指數：S&P 500、Nasdaq Composite、道瓊、費城半導體指數（SOX）
+- 利率與風險：美債 10 年期殖利率、VIX、美元指數（DXY）
+- 與台股直接連動的個股或 ADR：NVDA、AMD、TSM、MU、AAPL（依題材取用）
+- 每項都要標日期（例：12/4 收盤）；美股休市時要明確寫「美股休市」，改用最近交易日或期貨數據，不可假造。
+- 寫出台股傳導路徑：美股（SOX／Nasdaq）→ 台積電／電子權值 → 加權指數，或殖利率 → 外資流向。
+
 ## 3. 查證
 
 - **至少 2 個獨立來源**（官方數據 + 主流媒體，或兩家不同媒體）。
@@ -77,6 +87,7 @@ metadata:
 - **建議結構**：
   - `<h2>發生什麼</h2>`
   - `<h2>數據怎麼說</h2>`
+  - `<h2>美股連動</h2>`（固定段落，至少 3 項美股數據 + 對台股傳導）
   - `<h2>我的看法</h2>`
   - `<h2>接下來看什麼</h2>`
 - **結尾**：
@@ -115,10 +126,12 @@ metadata:
 
 ## 5. 產圖與上傳
 
-1. 用 `run_python` 以 yfinance／官方數據畫 1 張圖，存到 `output/blogger_YYYYMMDD.png`。
+1. 用 `run_python` 以 yfinance／官方數據畫 1–2 張圖，存到 `output/blogger_YYYYMMDD.png` 與（選用）`output/blogger_YYYYMMDD_us.png`。
+   - 第一張固定是台股主圖：加權指數或 0050 走勢，標注事件日與關鍵點位。
+   - 第二張建議是美股連動圖：SOX／Nasdaq 與台股正規化比較，或美股四大指數當日漲跌；若時間不夠可省略，但文章仍要有「美股連動」數據段落。
    - 尺寸建議 1200×630（16:9），字體用 Microsoft JhengHei。
    - 圖上要有標題、單位、期間、資料來源。
-2. 呼叫 `blogger_manager(action='upload_image', image_path='output/blogger_YYYYMMDD.png')`。
+2. 逐張呼叫 `blogger_manager(action='upload_image', image_path='...')`。
 3. 取回傳的 `url`，內嵌：
 
 ```html
@@ -169,6 +182,8 @@ blogger_manager(
 - [ ] 沒有「這不是…而是…」「真正的轉折點要看兩件事」等模板句
 - [ ] 沒有在文章內自稱「Zero Hedge 式」
 - [ ] 觀點段有具體數字或價位，不是空泛形容
+- [ ] 有「美股連動」段落，且至少 3 項美股數據（指數／殖利率／VIX）附日期
+- [ ] 有寫出台股傳導路徑，不是把美股數據獨立貼上
 - [ ] 與最近 20 篇不重複
 - [ ] `content` 是合法 HTML
 - [ ] `is_draft=True`

@@ -4,7 +4,7 @@ import functools
 from datetime import datetime, timedelta
 from logger import log
 
-from mission_storage import MissionStorage
+from mission_storage import MissionStorage, compute_next_run
 from mission_task_runner import MissionTaskRunner
 from mcp_session_manager import SessionManager
 from mcp_tool_executor import ToolExecutor
@@ -119,7 +119,10 @@ class MissionManager:
         finally:
             self.task_start_times.pop(mission_id, None)
             mission["last_run"] = datetime.now().isoformat()
-            mission["next_run"] = (datetime.now() + timedelta(minutes=mission["frequency"])).isoformat()
+            mission["next_run"] = compute_next_run(
+                mission.get("frequency", 1440),
+                mission.get("schedule_time"),
+            )
             self.storage.save_missions()
 
     async def _check_api_health(self) -> bool:

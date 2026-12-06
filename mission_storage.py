@@ -2,7 +2,7 @@ import os
 import json
 import uuid
 import shutil
-from datetime import datetime
+from datetime import datetime, timedelta
 from logger import log
 from config import BASE_DIR
 from providers import get_sync_client, get_system_provider, PROVIDER_REGISTRY
@@ -14,6 +14,28 @@ MISSIONS_OUTPUT_DIR = os.path.join(BASE_DIR, "output", "missions")
 CACHE_EXCLUDE_TOOLS = {"read_image", "screenshot"}
 
 MISSION_TYPE_OPTIONS = ["general", "news", "research", "analysis", "log_scan"]
+
+
+def compute_next_run(frequency_minutes, schedule_time=None, now=None):
+    """計算下一次執行時間。
+
+    schedule_time 格式為 "HH:MM"；有設定時對齊每日固定時刻，
+    否則沿用舊行為（現在 + frequency 分鐘）。
+    """
+    now = now or datetime.now()
+    raw = (schedule_time or "").strip()
+    if raw:
+        try:
+            hh, mm = (int(x) for x in raw.split(":", 1))
+            if not (0 <= hh <= 23 and 0 <= mm <= 59):
+                raise ValueError("time out of range")
+            target = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+            if target <= now:
+                target += timedelta(days=1)
+            return target.isoformat()
+        except (ValueError, TypeError) as e:
+            log.warning(f"[Mission] schedule_time 格式錯誤 ({raw}): {e}，改用 frequency")
+    return (now + timedelta(minutes=int(frequency_minutes))).isoformat()
 
 def auto_classify_mission_type(topic: str, requirements: str) -> str:
     """根據任務主題與要求，自動分類 mission_type。若 LLM 呼叫失敗則回傳 general"""
@@ -83,7 +105,7 @@ class MissionStorage:
     def add_mission(self, topic, requirements, frequency, skills=None, template=None,
                      thinking_enabled=False, reasoning_effort="medium",
                      model_override=None, provider_override=None, required_tool=None,
-                     required_tool_action=None, max_steps=None):
+                     required_tool_action=None, max_steps=None, schedule_time=None):
         if template is None:
             template = auto_classify_mission_type(topic, requirements)
         mid = str(uuid.uuid4())[:8]
@@ -92,6 +114,7 @@ class MissionStorage:
             "topic": topic,
             "requirements": requirements,
             "frequency": int(frequency),
+            "schedule_time": (schedule_time or "").strip() or None,
             "status": "enabled",
             "skills": skills or [],
             "template": template,
@@ -103,7 +126,7 @@ class MissionStorage:
             "required_tool_action": required_tool_action or None,
             "max_steps": int(max_steps) if max_steps else None,
             "last_run": None,
-            "next_run": datetime.now().isoformat(),
+            "next_run": compute_next_run(frequency, schedule_time),
             "created_at": datetime.now().isoformat(),
             "avg_score": None,
             "eval_count": 0,
