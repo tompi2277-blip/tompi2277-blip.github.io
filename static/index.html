@@ -984,6 +984,25 @@
             </select>
           </div>
         </div>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1">
+            <label style="display:block;font-size:12px;margin-bottom:4px;font-weight:600">必要工具 <span style="font-weight:400;color:var(--text3)">(選填)</span></label>
+            <select id="mission-required-tool" style="width:100%;padding:8px;border:1px solid var(--border2);border-radius:4px;">
+              <option value="">無</option>
+              <option value="blogger_manager">blogger_manager (發布 Blogger)</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label style="display:block;font-size:12px;margin-bottom:4px;font-weight:600">工具動作 <span style="font-weight:400;color:var(--text3)">(如 create_post)</span></label>
+            <input type="text" id="mission-required-tool-action" placeholder="create_post" style="width:100%;padding:8px;border:1px solid var(--border2);border-radius:4px;">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1">
+            <label style="display:block;font-size:12px;margin-bottom:4px;font-weight:600">最大步數 <span style="font-weight:400;color:var(--text3)">(建議 30)</span></label>
+            <input type="number" id="mission-max-steps" value="30" min="5" max="100" style="width:100%;padding:8px;border:1px solid var(--border2);border-radius:4px;">
+          </div>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -2297,6 +2316,22 @@ async function createMission() {
   const reqs  = document.getElementById('mission-reqs').value.trim();
   const freq  = document.getElementById('mission-freq').value;
 
+  // 🧠 智慧預設：需求包含發布/Blogger/草稿/發文關鍵字時，自動填入必要工具
+  const lowerReqs = reqs.toLowerCase();
+  const needsBlogger = /發布|blogger|草稿|發文|publish/.test(lowerReqs);
+  if (needsBlogger) {
+    const toolSel = document.getElementById('mission-required-tool');
+    const actionIn = document.getElementById('mission-required-tool-action');
+    const stepsIn = document.getElementById('mission-max-steps');
+    if (toolSel && !toolSel.value) toolSel.value = 'blogger_manager';
+    if (actionIn && !actionIn.value) actionIn.value = 'create_post';
+    if (stepsIn && !stepsIn.value) stepsIn.value = '30';
+  }
+
+  const requiredTool = document.getElementById('mission-required-tool').value || null;
+  const requiredToolAction = document.getElementById('mission-required-tool-action').value || null;
+  const maxSteps = parseInt(document.getElementById('mission-max-steps').value) || null;
+
   if (!topic || !reqs) {
     alert('請填寫主題與要求');
     return;
@@ -2306,7 +2341,7 @@ async function createMission() {
     const resp = await fetch('/api/missions', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ topic, requirements: reqs, frequency: parseInt(freq) })
+      body: JSON.stringify({ topic, requirements: reqs, frequency: parseInt(freq), required_tool: requiredTool, required_tool_action: requiredToolAction, max_steps: maxSteps })
     });
     if (resp.ok) {
       const result = await resp.json();
