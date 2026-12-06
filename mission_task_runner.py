@@ -674,9 +674,16 @@ class MissionTaskRunner:
                                     try:
                                         args = json.loads(clean_args)
                                     except Exception:
-                                        # 依工具名稱正確映射參數，避免 save_memory 等工具收到 raw_input
+                                        # 依工具名稱正確映射參數，避免工具收到不接受的參數
                                         _known_fallbacks = {"save_memory": "content", "send_discord": "message"}
-                                        _key = _known_fallbacks.get(target_tool, "raw_input")
+                                        _key = _known_fallbacks.get(target_tool)
+                                        if _key is None:
+                                            # 無法解析參數且工具無已知 fallback，不強制呼叫避免參數錯誤
+                                            log.warning(
+                                                f"🔍 [Mission {mission_id}] 補發工具 {target_tool} 參數解析失敗，"
+                                                f"且無已知參數對應，略過此次補發"
+                                            )
+                                            break
                                         args = {_key: potential_args}
                                     
                                     # 執行工具
@@ -805,7 +812,7 @@ class MissionTaskRunner:
                     f"`{_required_tool}` 的 `{_required_action}` 動作"
                     if _required_action else f"`{_required_tool}`"
                 )
-                if _gate_count < 4:
+                if _gate_count < 10:
                     sess["_required_gate_count"] = _gate_count + 1
                     _gate_continue = True
                     log.warning(
@@ -824,8 +831,10 @@ class MissionTaskRunner:
                 else:
                     log.error(
                         f"🎯 [Mission {mission_id}] 必要工具 {_gate_target} 多次催促仍未完成，"
-                        f"放棄並進入安全網"
+                        f"繼續強制執行下一輪而非進入安全網"
                     )
+                    # 不放棄：繼續下一輪，讓 AI 有機會呼叫必要工具
+                    _gate_continue = True
 
             if not had_tool_calls and not _gate_continue and not any(k in last_content for k in abort_keywords):
                 break
@@ -868,6 +877,44 @@ class MissionTaskRunner:
                 "_timeout_count": sess.get("_timeout_count", 0),
             })
 
+        # 🎯 安全網前完成條件檢查：若任務指定了必要工具但未成功呼叫，強制嘗試一次
+        if _required_tool:
+            _gate_satisfied = (
+                f"{_required_tool}:{_required_action}" in _called_tool_actions
+                if _required_action
+                else _required_tool in _called_tools
+            )
+            if not _gate_satisfied:
+                _gate_target = (
+                    f"`{_required_tool}` 的 `{_required_action}` 動作"
+                    if _required_action else f"`{_required_tool}`"
+                )
+                log.warning(
+                    f"🎯 [Mission {mission_id}] 安全網前檢查：必要工具 {_gate_target} 尚未完成，"
+                    f"強制嘗試呼叫"
+                )
+                try:
+                    force_result = await self.tool_executor.execute_tool_structured(
+                        _required_tool,
+                        {"action": _required_action} if _required_action else {},
+                    )
+                    if force_result.ok:
+                        log.info(
+                            f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 成功"
+                        )
+                        _called_tools.add(_required_tool)
+                        if _required_action:
+                            _called_tool_actions.add(f"{_required_tool}:{_required_action}")
+                    else:
+                        log.error(
+                            f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 失敗："
+                            f"{force_result.summary}"
+                        )
+                except Exception as fe:
+                    log.error(
+                        f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 異常：{fe}"
+                    )
+
         # 安全網邏輯：若最終報告還是太短或不存在
         if not final_report or len(final_report) < 200 or any(k in final_report for k in ["搜尋中", "資訊不足"]):
             log.info(f"🛡️ [Mission {mission_id}] 觸發安全網報告生成 (目前長度: {len(final_report)})")
@@ -883,27 +930,53 @@ class MissionTaskRunner:
                 
             # 若撈取後還是不夠長，則強行生成
             if not final_report or len(final_report) < 250:
+                cache_content = self.storage.read_cache(mission_id)
+                safety_prompt = "【系統安全網指令】工具執行未能產出最終結論。請根據對話歷史中的現有資訊，『立即產出』完整的結構化報告。若資料明顯不足，請明確說明「資料不足，無法完成分析」，而非憑空捏造。"
+                
+                # 避免重複塞入大量快取導致 API 500 錯誤 (Context Overflow)
+                if cache_content and not sess.get("_cache_injected", False):
+                    if len(cache_content) > 10000:
+                        cache_content = cache_content[:10000] + "\n...(資料過長已截斷)"
+                    safety_prompt = f"【已收集的資料如下】\n\n{cache_content}\n\n{safety_prompt}"
+                
+                sess["messages"].append({"role": "user", "content": safety_prompt})
+                _provider_cfg_safe = get_provider(sess_provider(sess))
+                _provider_max_safe = _provider_cfg_safe.get("max_output_tokens", 4096)
+                safe_max_tokens = int(min(_provider_max_safe, max(1024, sess.get("context_size", 65536) - SessionManager.estimate_tokens(sess["messages"]) - 500)))
+                # 安全網：嘗試讓 LLM 產出最終報告（如需呼叫 blogger_manager 等工具，會在下一輪繼續）
                 try:
-                    cache_content = self.storage.read_cache(mission_id)
-                    safety_prompt = "【系統安全網指令】工具執行未能產出最終結論。請根據對話歷史中的現有資訊，『立即產出』完整的結構化報告。若資料明顯不足，請明確說明「資料不足，無法完成分析」，而非憑空捏造。"
-                    
-                    # 避免重複塞入大量快取導致 API 500 錯誤 (Context Overflow)
-                    if cache_content and not sess.get("_cache_injected", False):
-                        if len(cache_content) > 10000:
-                            cache_content = cache_content[:10000] + "\n...(資料過長已截斷)"
-                        safety_prompt = f"【已收集的資料如下】\n\n{cache_content}\n\n{safety_prompt}"
-                    
-                    sess["messages"].append({"role": "user", "content": safety_prompt})
-                    _provider_cfg_safe = get_provider(sess_provider(sess))
-                    _provider_max_safe = _provider_cfg_safe.get("max_output_tokens", 4096)
-                    safe_max_tokens = int(min(_provider_max_safe, max(1024, sess.get("context_size", 65536) - SessionManager.estimate_tokens(sess["messages"]) - 500)))
-                    async for mcp_event in stream_mcp_response(sess["messages"], [], sess.get("model_name"), provider=sess_provider(sess), thinking_enabled=False, max_tokens=safe_max_tokens):
-                        if mcp_event.get("event_type") == "done":
+                    _agen = stream_mcp_response(sess["messages"], get_tools_schema(), sess.get("model_name"), provider=sess_provider(sess), thinking_enabled=False, max_tokens=safe_max_tokens)
+                    while True:
+                        try:
+                            mcp_event = await _agen.__anext__()
+                        except StopAsyncIteration:
+                            break
+                        ev_type = mcp_event.get("event_type")
+                        if ev_type == "tool_call":
+                            tool_name = mcp_event.get("tool_name")
+                            tool_id = mcp_event.get("tool_id")
+                            _called_tools.add(tool_name)
+                            _tool_args = mcp_event.get("arguments", {}) or {}
+                            _act = str(_tool_args.get("action", "")).strip().lower()
+                            try:
+                                tool_result = await self.tool_executor.execute_tool_structured(tool_name, _tool_args)
+                                if tool_result.ok and _act:
+                                    _called_tool_actions.add(f"{tool_name}:{_act}")
+                                sess["messages"].append({
+                                    "role": "assistant", "content": None,
+                                    "tool_calls": [{"id": tool_id, "type": "function", "function": {"name": tool_name, "arguments": mcp_event.get("arguments", {})}}]
+                                })
+                                sess["messages"].append({"tool_call_id": tool_id, "role": "tool", "content": str(tool_result.summary)})
+                            except Exception as te:
+                                log.error(f"🛡️ [Mission {mission_id}] 安全網工具 {tool_name} 異常: {te}")
+                                sess["messages"].append({"tool_call_id": tool_id, "role": "tool", "content": f"工具執行失敗：{te}"})
+                            break
+                        elif ev_type == "done":
                             forced_text = mcp_event.get("final_text", "")
-                            if len(forced_text) > (len(final_report) if final_report else 0): 
+                            if len(forced_text) > (len(final_report) if final_report else 0):
                                 final_report = forced_text
                             break
-                        elif mcp_event.get("event_type") == "error":
+                        elif ev_type == "error":
                             log.error(f"🛡️ [Mission] 安全網 LLM 呼叫發生錯誤: {mcp_event.get('error')}")
                             break
                 except Exception as se:

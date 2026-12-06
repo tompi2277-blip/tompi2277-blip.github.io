@@ -49,11 +49,20 @@ class MissionManager:
         return self.storage.get_mission(mission_id)
 
     def add_mission(self, topic, requirements, frequency, skills=None, template=None,
-                     thinking_enabled=False, reasoning_effort="medium"):
+                     thinking_enabled=False, reasoning_effort="medium",
+                     model_override=None, provider_override=None,
+                     required_tool=None, required_tool_action=None,
+                     max_steps=None, schedule_time=None):
         return self.storage.add_mission(
             topic, requirements, frequency, skills, template,
             thinking_enabled=thinking_enabled,
             reasoning_effort=reasoning_effort,
+            model_override=model_override,
+            provider_override=provider_override,
+            required_tool=required_tool,
+            required_tool_action=required_tool_action,
+            max_steps=max_steps,
+            schedule_time=schedule_time,
         )
 
     def delete_mission(self, mission_id):
