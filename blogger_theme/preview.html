@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>樣式預覽｜大湯姆</title>
+<link rel="stylesheet" href="custom.css">
+<style>
+  /* 只給預覽頁用的外框，不影響部落格 */
+  .preview-badge {
+    position: fixed; right: 16px; bottom: 16px; z-index: 99;
+    background: #0f2b46; color: #fff; font-family: var(--sans);
+    font-size: 12px; letter-spacing: .06em; padding: 8px 14px; border-radius: 999px;
+    opacity: .9;
+  }
+  .demo-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px 64px; }
+  .demo-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; align-items: start; }
+  @media (max-width: 900px) { .demo-grid { grid-template-columns: 1fr; } .demo-side { display: none; } }
+  .demo-side .widget h2 { font-size: 12px; letter-spacing: .1em; color: #64748b; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: .6em; }
+  .demo-side .widget { font-size: 14px; }
+  .demo-side .widget a { color: #0f2b46; text-decoration: none; }
+  .demo-side ul { list-style: none; padding: 0; margin: 0; }
+  .demo-side li { padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+</style>
+</head>
+<body>
+
+<div class="centered-top-container">
+  <div class="centered-top">
+    <div class="blog-name"><a href="#">大湯姆</a></div>
+    <div class="blog-description">台股・美股・總經的數據解讀</div>
+    <div class="tabs-inner" style="margin-top:12px">
+      <div class="widget">
+        <ul style="display:flex;gap:4px;list-style:none;padding:0;margin:0;flex-wrap:wrap">
+          <li class="selected"><a href="#">最新</a></li>
+          <li><a href="#">台股</a></li>
+          <li><a href="#">美股</a></li>
+          <li><a href="#">總經</a></li>
+          <li><a href="#">Fed</a></li>
+          <li><a href="#">關於</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="demo-wrap">
+  <div class="demo-grid">
+    <main>
+      <article class="post-outer-container">
+        <h1 class="post-title">重挫1,079點失守41K：台股12/4怎麼跌、接下來看什麼</h1>
+        <div class="post-header">2026年12月6日 · 大湯姆 · 閱讀時間 4 分鐘</div>
+
+        <div class="post-body">
+
+          <p>台股12月4日收40,963.46點，跌1,079.63點、跌幅2.57%，成交量8,507.67億元，三大法人合計賣超411.47億元。加權指數自10月上旬以來首度跌破41,000點。以下整理這波下跌的數據，以及12/10美聯準會前的觀察點。</p>
+
+          <div class="data-cards">
+            <div class="stat">
+              <span class="label">加權指數</span>
+              <span class="value">40,963.46</span>
+              <span class="delta down">-1,079.63（-2.57%）</span>
+            </div>
+            <div class="stat">
+              <span class="label">成交金額</span>
+              <span class="value">8,507.67 億</span>
+              <span class="delta">高於近期均量</span>
+            </div>
+            <div class="stat">
+              <span class="label">三大法人</span>
+              <span class="value">-411.47 億</span>
+              <span class="delta down">外資 -412.18 億</span>
+            </div>
+          </div>
+
+          <div class="toc">
+            <h3>本文段落</h3>
+            <ol>
+              <li><a href="#what">發生什麼</a></li>
+              <li><a href="#data">數據怎麼說</a></li>
+              <li><a href="#us">美股連動</a></li>
+              <li><a href="#view">我的看法</a></li>
+              <li><a href="#next">接下來看什麼</a></li>
+            </ol>
+          </div>
+
+          <figure>
+            <img src="https://i.ibb.co/1xWmG4Z/blogger-20261206.png" alt="台股加權指數90日走勢，12月4日重挫失守41000點關卡">
+            <figcaption>資料來源：Yahoo Finance（0050.TW換算）＋鉅亨網；期間：2026-07-28 至 2026-12-04</figcaption>
+          </figure>
+
+          <div class="key-points">
+            <h3>三個重點</h3>
+            <ul>
+              <li>加權指數單日跌 1,079.63 點，收 40,963.46 點，跌破 41,000 點。</li>
+              <li>外資賣超 412.18 億元，大於內資承接，賣壓集中權值股。</li>
+              <li>12/10 FOMC 前，先看 40,000 點與外資是否連兩日賣超 500 億元。</li>
+            </ul>
+          </div>
+
+          <h2 id="what">發生什麼</h2>
+          <p>根據鉅亨網12月4日收盤報導，台股開高走低，盤中震幅超過千點，終場收40,963.46點，失守5日線。外資賣超412.18億元，是當日最大的單邊賣壓來源；投信買超49.93億元、自營商賣超49.21億元，三大法人合計賣超411.47億元。同時間資安、電信股相對抗跌，資金明顯從電子權值股撤出。</p>
+
+          <h2 id="data">數據怎麼說</h2>
+          <p>台股自10月6日0050收116.5元的高點，到12月4日收96.40元，約9個星期內下跌約17.3%。12月4日成交量8,507.67億元，高於近期均量，量增價跌。台積電當日跌2.38%、收2,260元，是拖累加權的主要權值股。</p>
+
+          <h2 id="us">美股連動</h2>
+          <p>（示例段落，數字待查證後填入）美股四大指數與費半同步走弱，美債 10 年期殖利率回升、VIX 上升。費半走弱直接對應台積電與 AI 供應鏈，隔日台股電子權值成為提款機。</p>
+
+          <h2 id="view">我的看法</h2>
+          <p>12/4 這根長黑不像單純獲利了結。加權指數跌 1,079.63 點、跌幅 2.57%，成交量 8,507.67 億元；三大法人合計賣超 411.47 億元，但外資一家就賣 412.18 億元，投信買超 49.93 億元、自營商賣超 49.21 億元。外資賣壓大於內資承接，41,000 點失守不意外。</p>
+          <p>權值股是主要提款機。台積電收 2,260 元、跌 2.38%；0050 從 10/6 的 116.5 元跌到 12/4 的 96.4 元，約 17.3%。資金沒有全面撤出，而是從 AI／半導體往資安、電信移動。</p>
+
+          <blockquote>外資連兩日賣超 500 億元以上，就當趨勢未變，不要急著接。</blockquote>
+
+          <h2 id="next">接下來看什麼</h2>
+          <p>12/10 FOMC 是第一道檢查點。會後聲明若把降息路徑往後推，台股可能直接測試 40,000 點；若語氣偏鴿，先看外資賣超是否縮到 100 億元以內，再看台積電能否站回 2,300 元。</p>
+
+          <table>
+            <thead>
+              <tr><th>觀察點</th><th>價位／門檻</th><th>意義</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>加權指數</td><td>40,000 點</td><td>整數關卡，跌破代表賣壓延續</td></tr>
+              <tr><td>外資賣超</td><td>連兩日 500 億</td><td>趨勢未變的訊號</td></tr>
+              <tr><td>台積電</td><td>2,300 元</td><td>站回才算權值股回穩</td></tr>
+            </tbody>
+          </table>
+
+          <div class="source-box">
+            <h3>資料來源</h3>
+            <ul>
+              <li>鉅亨網（12/4 收盤）：https://news.cnyes.com/news/id/6680364</li>
+              <li>鉅亨網（12/4 盤中翻黑）：https://news.cnyes.com/news/id/6680347</li>
+              <li>三立新聞網（12/4 重挫）：https://www.setn.com/news/1949282</li>
+            </ul>
+          </div>
+
+          <p class="disclaimer">本文為資訊整理與個人觀點，不構成投資建議。投資有風險，決策請自行判斷。</p>
+
+          <div class="post-labels" style="margin-top:24px">
+            <a href="#">台股</a><a href="#">美股</a><a href="#">半導體</a><a href="#">總經</a><a href="#">Fed</a>
+          </div>
+
+        </div>
+      </article>
+    </main>
+
+    <aside class="demo-side">
+      <div class="widget">
+        <h2>最新文章</h2>
+        <ul>
+          <li><a href="#">重挫1,079點失守41K：台股12/4怎麼跌</a></li>
+          <li><a href="#">美股連動：SOX 走弱對台積電的傳導</a></li>
+          <li><a href="#">外資賣超 412 億，錢跑去哪</a></li>
+        </ul>
+      </div>
+      <div class="widget">
+        <h2>標籤</h2>
+        <ul>
+          <li><a href="#">台股</a></li>
+          <li><a href="#">美股</a></li>
+          <li><a href="#">總經</a></li>
+          <li><a href="#">Fed</a></li>
+          <li><a href="#">半導體</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="footer-outer">
+  <div class="footer-inner">
+    大湯姆 · 台股／美股／總經的數據解讀 · 本站內容不構成投資建議
+  </div>
+</div>
+
+<div class="preview-badge">樣式預覽</div>
+
+</body>
+</html>

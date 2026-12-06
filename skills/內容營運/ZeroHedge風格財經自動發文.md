@@ -1,8 +1,9 @@
 ---
-name: Zero Hedge 風格財經自動發文 v1.2
+name: Zero Hedge 風格財經自動發文 v1.3
 description: 每日自動產出中文財經與市場評論草稿，含數據圖表、來源引用、去重與品質檢查，透過 blogger_manager 發佈到 Blogger。
-version: '1.2'
+version: '1.3'
 changelog:
+- 'v1.3: 改用部落格版面元件（數據卡、重點框、目錄、來源框、免責聲明）'
 - 'v1.2: 每篇固定加入「美股連動」段落，要求美股指數／殖利率／VIX 數據與台股傳導'
 - 'v1.1: 加入 AI 腔禁則與改寫示例；要求觀點段先數據後判斷'
 - 'v1.0: 初版；台股＋美股總經、每日一篇、草稿待審、imgbb 圖表'
@@ -21,7 +22,7 @@ allowed-tools:
 - load_memory
 - blogger_manager
 metadata:
-  version: '1.2'
+  version: '1.3'
 ---
 
 # 角色
@@ -85,15 +86,59 @@ metadata:
 - **導言**：2–3 句講清楚「發生什麼、為什麼重要」。
 - **正文**：3–5 段，每段一個重點；至少 1 個數據點 + 1 張圖表。
 - **建議結構**：
+  - 導言後接 `<div class="data-cards">`（3 格：指數／成交量／三大法人）
+  - `<div class="key-points"><h3>三個重點</h3>…</div>`
+  - `<div class="toc">` 目錄（4 段以上時使用）
   - `<h2>發生什麼</h2>`
   - `<h2>數據怎麼說</h2>`
   - `<h2>美股連動</h2>`（固定段落，至少 3 項美股數據 + 對台股傳導）
   - `<h2>我的看法</h2>`
   - `<h2>接下來看什麼</h2>`
+  - 有價位或門檻時用 `<table>` 整理（觀察點／價位／意義）
 - **結尾**：
-  - `<h2>資料來源</h2>` 列點（含連結）
-  - 免責聲明：「本文為資訊整理與個人觀點，不構成投資建議。」
+  - `<div class="source-box"><h3>資料來源</h3><ul>…</ul></div>`
+  - `<p class="disclaimer">本文為資訊整理與個人觀點，不構成投資建議。</p>`
 - **標籤**：2–5 個，例如 `台股, 美股, 總經, Fed, 半導體`。
+
+### 版面元件（必須使用）
+
+部落格已套用 `blogger_theme/custom.css`，以下 class 才有正確樣式；不要用純 `<ul>` 或 `<em>` 取代。
+
+| class | 用途 | 規則 |
+|---|---|---|
+| `data-cards` / `stat` / `label` / `value` / `delta` | 開頭數據卡 | 固定 3 格；`delta` 加 `up`（漲紅）或 `down`（跌綠） |
+| `key-points` | 三個重點 | 條列 3 點，每點含數字 |
+| `toc` | 文章目錄 | 4 段以上才加；連結用錨點 |
+| `source-box` | 資料來源 | 每筆一行，含媒體名、日期、連結 |
+| `disclaimer` | 免責聲明 | 固定放文末 |
+
+範例：
+
+```html
+<div class="data-cards">
+  <div class="stat"><span class="label">加權指數</span><span class="value">40,963.46</span><span class="delta down">-1,079.63（-2.57%）</span></div>
+  <div class="stat"><span class="label">成交金額</span><span class="value">8,507.67 億</span><span class="delta">高於近期均量</span></div>
+  <div class="stat"><span class="label">三大法人</span><span class="value">-411.47 億</span><span class="delta down">外資 -412.18 億</span></div>
+</div>
+
+<div class="key-points">
+  <h3>三個重點</h3>
+  <ul>
+    <li>加權指數跌 1,079.63 點，收 40,963.46 點。</li>
+    <li>外資賣超 412.18 億元，賣壓集中權值股。</li>
+    <li>12/10 FOMC 前，先看 40,000 點。</li>
+  </ul>
+</div>
+
+<div class="source-box">
+  <h3>資料來源</h3>
+  <ul>
+    <li>鉅亨網（12/4 收盤）：https://news.cnyes.com/news/id/6680364</li>
+  </ul>
+</div>
+
+<p class="disclaimer">本文為資訊整理與個人觀點，不構成投資建議。</p>
+```
 
 ### 寫作禁則（AI 腔）
 
@@ -184,6 +229,7 @@ blogger_manager(
 - [ ] 觀點段有具體數字或價位，不是空泛形容
 - [ ] 有「美股連動」段落，且至少 3 項美股數據（指數／殖利率／VIX）附日期
 - [ ] 有寫出台股傳導路徑，不是把美股數據獨立貼上
+- [ ] 有使用 `data-cards`、`key-points`、`source-box`、`disclaimer` 元件
 - [ ] 與最近 20 篇不重複
 - [ ] `content` 是合法 HTML
 - [ ] `is_draft=True`

@@ -1,0 +1,573 @@
+/* ============================================================
+   大湯姆 — 專業財經部落格樣式（混合風）
+   適用：Blogger Contempo (Light) + 舊版主題的防禦性覆寫
+   用法：貼在主題 HTML 的 </head> 之前，包在 <style> 內
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --text: #111827;
+  --text-soft: #1f2937;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --navy: #0f2b46;
+  --red: #b3261e;
+  --up: #c0392b;      /* 台股慣例：漲紅 */
+  --down: #0e7c4a;    /* 台股慣例：跌綠 */
+  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --sans: "Inter", "Noto Sans TC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --measure: 720px;
+  --container: 1160px;
+}
+
+/* ---------- 基礎 ---------- */
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--bg) !important;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.75;
+  padding: 0 !important;
+}
+
+.body-fauxcolumns,
+.body-fauxcolumns .fauxcolumn-inner,
+.content-fauxcolumns .fauxcolumn-inner {
+  background: none !important;
+}
+
+.content-outer,
+.content-fauxcolumn-outer,
+.region-inner {
+  min-width: 0 !important;
+  max-width: var(--container);
+  margin: 0 auto;
+  box-shadow: none !important;
+}
+
+.content-inner {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* 移除 Blogger 導覽列與舊版漸層 */
+#navbar,
+#navbar-iframe-container,
+.navbar {
+  display: none !important;
+}
+
+/* ---------- 頁首 / 刊頭 ---------- */
+.centered-top-container,
+.header-outer {
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--border);
+  box-shadow: none !important;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.centered-top,
+.header-inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 18px 24px;
+}
+
+.blog-name,
+.Header h1 {
+  font-family: var(--serif) !important;
+  font-weight: 700 !important;
+  font-size: 26px !important;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  margin: 0;
+  text-shadow: none !important;
+}
+
+.blog-name a,
+.Header h1 a {
+  color: var(--text) !important;
+  text-decoration: none !important;
+}
+
+.blog-description,
+.Header .description {
+  font-family: var(--sans) !important;
+  font-size: 13px !important;
+  color: var(--muted) !important;
+  letter-spacing: .06em;
+  margin-top: 6px;
+}
+
+.header-image,
+.Header .header-widget {
+  display: none !important;
+}
+
+/* ---------- 導覽 ---------- */
+.tabs-inner .widget ul,
+.PageList ul {
+  background: transparent !important;
+  border: 0 !important;
+  margin: 0 !important;
+}
+
+.tabs-inner .widget li a,
+.PageList li a {
+  font-family: var(--sans) !important;
+  font-size: 14px !important;
+  color: var(--muted) !important;
+  letter-spacing: .04em;
+  padding: .45em .9em;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.tabs-inner .widget li.selected a,
+.tabs-inner .widget li a:hover,
+.PageList li.selected a,
+.PageList li a:hover {
+  color: var(--navy) !important;
+  box-shadow: inset 0 -2px 0 var(--navy);
+  background: transparent !important;
+  text-decoration: none !important;
+}
+
+/* ---------- 首頁文章列表 ---------- */
+.post-outer-container {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 30px 0;
+}
+
+.post-title,
+.post-title a {
+  font-family: var(--serif) !important;
+  font-size: 28px !important;
+  line-height: 1.35 !important;
+  color: var(--text) !important;
+  letter-spacing: .01em;
+  text-decoration: none !important;
+}
+
+.post-title a:hover {
+  color: var(--navy) !important;
+}
+
+.snippet-item {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.8;
+  color: #334155;
+}
+
+.snippet-thumbnail img {
+  border-radius: 2px;
+}
+
+/* ---------- 文章內文 ---------- */
+.post-body {
+  font-family: var(--serif) !important;
+  font-size: 18px !important;
+  line-height: 1.9 !important;
+  color: var(--text-soft);
+  letter-spacing: .01em;
+  max-width: var(--measure);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.post-body p {
+  margin: 0 0 1.5em;
+}
+
+.post-body h2 {
+  font-family: var(--serif) !important;
+  font-size: 24px !important;
+  line-height: 1.4;
+  color: var(--text);
+  margin: 2.4em 0 .9em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--border);
+  position: relative;
+}
+
+.post-body h2::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 44px;
+  height: 3px;
+  background: var(--navy);
+}
+
+.post-body h3 {
+  font-family: var(--serif) !important;
+  font-size: 19px !important;
+  color: var(--text);
+  margin: 1.8em 0 .6em;
+}
+
+.post-body a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.post-body a:hover {
+  color: var(--red);
+}
+
+.post-body ul,
+.post-body ol {
+  margin: 0 0 1.5em;
+  padding-left: 1.4em;
+}
+
+.post-body li {
+  margin: .4em 0;
+}
+
+.post-body blockquote {
+  margin: 2em 0;
+  padding: 1em 1.4em;
+  border-left: 3px solid var(--navy);
+  background: var(--surface);
+  color: #334155;
+  font-size: 17px;
+}
+
+.post-body hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5em 0;
+}
+
+/* 圖片與圖說 */
+.post-body img,
+.post-body .tr-caption-container {
+  max-width: 100%;
+  height: auto;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.post-body figure {
+  margin: 2em 0;
+}
+
+.post-body figcaption,
+.post-body .tr-caption {
+  font-family: var(--sans) !important;
+  font-size: 13px !important;
+  color: var(--muted) !important;
+  line-height: 1.6;
+  margin-top: .7em;
+  padding-top: .6em;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+/* 表格 */
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans) !important;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  margin: 1.8em 0;
+}
+
+.post-body th {
+  text-align: left;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  padding: 10px 12px;
+  font-weight: 600;
+}
+
+.post-body td {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
+}
+
+/* ---------- 資料元件（AI 產文用） ---------- */
+.data-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 1.8em 0;
+  font-family: var(--sans);
+}
+
+.data-cards .stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+}
+
+.data-cards .label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: .04em;
+  margin-bottom: 6px;
+}
+
+.data-cards .value {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-cards .delta {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta.up { color: var(--up); }
+.delta.down { color: var(--down); }
+
+.key-points {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--navy);
+  padding: 18px 22px;
+  margin: 2em 0;
+  font-family: var(--sans);
+}
+
+.key-points h3 {
+  margin: 0 0 .6em;
+  font-family: var(--sans) !important;
+  font-size: 13px !important;
+  letter-spacing: .08em;
+  color: var(--navy);
+  text-transform: uppercase;
+}
+
+.key-points ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.key-points li {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: .35em 0;
+}
+
+.toc {
+  font-family: var(--sans);
+  font-size: 14px;
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 16px 18px;
+  margin: 2em 0;
+}
+
+.toc h3 {
+  margin: 0 0 .5em;
+  font-size: 12px !important;
+  letter-spacing: .08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.toc a {
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.source-box {
+  margin: 2em 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: #475569;
+}
+
+.source-box h3 {
+  margin: 0 0 .5em;
+  font-size: 12px !important;
+  letter-spacing: .08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.source-box ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.source-box li {
+  margin: .3em 0;
+  word-break: break-all;
+}
+
+.disclaimer {
+  margin: 2em 0 0;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* ---------- 文章頁 meta ---------- */
+.post-header,
+.post-footer,
+.byline {
+  font-family: var(--sans) !important;
+  font-size: 13px !important;
+  color: var(--muted) !important;
+}
+
+.post-labels a {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--muted) !important;
+  text-decoration: none;
+}
+
+.post-labels a:hover {
+  border-color: var(--navy);
+  color: var(--navy) !important;
+}
+
+/* ---------- 側欄 ---------- */
+.sidebar-container,
+.column-left-inner,
+.column-right-inner {
+  font-family: var(--sans);
+}
+
+.widget {
+  margin-bottom: 2.2em;
+}
+
+.widget h2,
+.widget .title {
+  font-family: var(--sans) !important;
+  font-size: 12px !important;
+  letter-spacing: .1em;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: .6em;
+}
+
+.widget a {
+  color: var(--navy);
+}
+
+/* ---------- 頁尾 ---------- */
+.footer-outer,
+#footer {
+  background: var(--surface) !important;
+  border-top: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 28px 24px;
+}
+
+/* ---------- 分頁 ---------- */
+.blog-pager a {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--navy) !important;
+}
+
+/* ---------- 響應式 ---------- */
+@media (max-width: 768px) {
+  .centered-top,
+  .header-inner {
+    padding: 14px 16px;
+  }
+
+  .blog-name,
+  .Header h1 {
+    font-size: 22px !important;
+  }
+
+  .post-title,
+  .post-title a {
+    font-size: 24px !important;
+  }
+
+  .post-body {
+    font-size: 17px !important;
+    line-height: 1.85 !important;
+    padding: 0 2px;
+  }
+
+  .post-body h2 {
+    font-size: 21px !important;
+  }
+
+  .data-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .data-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .post-body table {
+    font-size: 13px;
+  }
+}
+
+/* ---------- 列印 ---------- */
+@media print {
+  .centered-top-container,
+  .sidebar-container,
+  .post-footer,
+  .blog-pager,
+  .toc {
+    display: none !important;
+  }
+
+  .post-body {
+    font-size: 12pt;
+    color: #000;
+  }
+}
