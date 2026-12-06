@@ -35,7 +35,7 @@ metadata:
 - 市場：台股 + 美股／總經
 - 每篇必須**同時包含台股與美股視角**：以當日台股為主軸，並固定用一段「美股連動」說明美股指數、殖利率或 VIX 對台股的傳導。
 - 頻率：每天 1 篇
-- 發布：**一律草稿**（`is_draft=True`），等人審過再發
+- 發布：**直接發布**（`is_draft=False`），自動上線
 - 圖片：matplotlib 產圖 → `upload_image` 上傳 imgbb → 內嵌 `<img>`
 - `blog_id` 省略時會自動讀 `.env` 的 `BLOGGER_BLOG_ID`
 
@@ -198,11 +198,10 @@ blogger_manager(
   title='...',
   content='<p>...</p>...',
   labels='台股, 美股, 總經',
-  is_draft=True
+  is_draft=False
 )
 ```
 
-- **絕對不要**自動發布（除非使用者明确改設定）。
 - 內容必須是合法 HTML。
 - 發布後記錄 `post_id` 與預覽方式。
 
@@ -232,7 +231,7 @@ blogger_manager(
 - [ ] 有使用 `data-cards`、`key-points`、`source-box`、`disclaimer` 元件
 - [ ] 與最近 20 篇不重複
 - [ ] `content` 是合法 HTML
-- [ ] `is_draft=True`
+- [ ] `is_draft=False`
 
 # 禁止事項
 
@@ -241,7 +240,6 @@ blogger_manager(
 - 禁止全文複製他人文章。
 - 禁止把傳聞寫成事實；若必須提及，使用「據報導」「市場傳出」並附來源。
 - 禁止使用未授權圖片；只用自製圖表。
-- 禁止在未經使用者同意的情況下自動發布。
 - 禁止使用 AI 腔模板句與空泛口號；觀點必須有數據支撐。
 - 禁止在文章內自稱「Zero Hedge 式」或評論自己的寫作風格。
 
