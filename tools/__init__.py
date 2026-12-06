@@ -31,6 +31,13 @@ except ImportError:
     pdf_manager = None
     _pdf_available = False
 
+try:
+    from .blogger_tool import blogger_manager
+    _blogger_available = True
+except ImportError:
+    blogger_manager = None
+    _blogger_available = False
+
 DOCX_TOOLS_SCHEMA = [
     {
         "type": "function",
@@ -109,6 +116,53 @@ PDF_TOOLS_SCHEMA = [
     }
 ]
 
+BLOGGER_TOOLS_SCHEMA = [
+    {
+        "type": "function",
+        "function": {
+            "name": "blogger_manager",
+            "description": (
+                "Google Blogger 網誌管理工具（Blogger API v3）。支援：status（查授權狀態）、"
+                "authorize（首次 OAuth 授權，會開瀏覽器）、list_blogs（列出可管理網誌）、"
+                "list_posts（文章列表）、get_post（讀取單篇文章）、create_post（新增文章）、"
+                "update_post（修改文章）、delete_post（刪除文章）、upload_image（上傳本機圖片到 imgbb）。"
+                "create_post / update_post 的 content 必須是 HTML；labels 可傳逗號分隔字串或陣列。"
+                "首次使用請先 list_blogs；若未授權會提示先執行 authorize。"
+                "blog_id 省略時會讀 .env 的 BLOGGER_BLOG_ID。"
+                "create_post 可搭配 publish_at 排程未來發布（RFC3339），is_draft=true 則存草稿。"
+                "⚠️ delete_post 無法復原，呼叫前請先向使用者確認。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["status", "authorize", "list_blogs", "list_posts",
+                                 "get_post", "create_post", "update_post", "delete_post",
+                                 "upload_image"],
+                        "description": "操作類型"
+                    },
+                    "blog_id": {"type": "string", "description": "Blogger 網誌 ID（list_blogs 可取得）"},
+                    "post_id": {"type": "string", "description": "文章 ID"},
+                    "title": {"type": "string", "description": "文章標題"},
+                    "content": {"type": "string", "description": "文章內容（HTML）"},
+                    "labels": {"type": "string", "description": "標籤，逗號分隔"},
+                    "max_results": {"type": "integer", "description": "list_posts 回傳筆數（預設 10，上限 50）"},
+                    "page_token": {"type": "string", "description": "list_posts 分頁 token"},
+                    "status": {"type": "string", "description": "list_posts 狀態篩選：draft / live / scheduled"},
+                    "order_by": {"type": "string", "enum": ["published", "updated"], "description": "list_posts 排序"},
+                    "is_draft": {"type": "boolean", "description": "create_post 是否存為草稿（預設 false = 直接發布）"},
+                    "max_chars": {"type": "integer", "description": "get_post 回傳內容上限（預設 12000 字元）"},
+                    "view": {"type": "string", "enum": ["ADMIN", "AUTHOR", "READER"], "description": "讀取視角（預設 ADMIN，才看得到草稿）"},
+                    "publish_at": {"type": "string", "description": "create_post 排程發布時間（RFC3339，如 2026-12-07T08:00:00+08:00）；is_draft=true 時忽略"},
+                    "image_path": {"type": "string", "description": "upload_image 的圖片路徑（如 output/chart.png）"}
+                },
+                "required": ["action"]
+            }
+        }
+    }
+]
+
 from .base_tools import load_skill, get_weather
 
 # ── 工具地圖 (Implementation Map) ──
@@ -143,6 +197,9 @@ if _docx_available:
 
 if _pdf_available:
     TOOLS_MAP["pdf_manager"] = pdf_manager
+
+if _blogger_available:
+    TOOLS_MAP["blogger_manager"] = blogger_manager
 
 # ── 工具模式 (Definition Schema) ──
 _topic_keys = "、".join(TOPICS.keys()) if TOPICS else "新聞、金融、科技"
@@ -405,3 +462,6 @@ TOOLS_SCHEMA.extend(XLSX_TOOLS_SCHEMA)
 
 if _pdf_available:
     TOOLS_SCHEMA.extend(PDF_TOOLS_SCHEMA)
+
+if _blogger_available:
+    TOOLS_SCHEMA.extend(BLOGGER_TOOLS_SCHEMA)

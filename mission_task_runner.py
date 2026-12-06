@@ -154,6 +154,7 @@ class MissionTaskRunner:
     async def run_mission(self, mission, model_override=None, provider_override=None):
         """核心執行邏輯"""
         mission_id = mission["id"]
+        _max_steps = int(mission.get("max_steps") or AGENT_MAX_STEPS)
         _mission_start_time = datetime.now()
         log.info(f"🚀 開始執行自主任務：{mission['topic']} (ID: {mission_id})")
         show_os_popup("【Silent_Start 任務開始】", f"目前進行的任務題目：\n{mission['topic']}")
@@ -199,6 +200,10 @@ class MissionTaskRunner:
         from providers import get_system_provider, resolve_model, PROVIDER_REGISTRY
         from model_router import ModelRouter
         router = ModelRouter()
+
+        # 任務層級模型釘選：mission 可帶 model_override / provider_override
+        model_override = model_override or mission.get("model_override")
+        provider_override = provider_override or mission.get("provider_override")
 
         if model_override:
             # 手動覆寫：不自動路由
@@ -342,6 +347,13 @@ class MissionTaskRunner:
 
         # 🔒 搜尋工具預算計數器（程式碼層強制執行，防止 AI 無止盡搜尋）
         _search_calls = {"web_search": 0, "read_rss": 0, "fetch_webpage": 0}
+
+        # 🎯 完成條件守衛：任務可指定 required_tool / required_tool_action
+        # 例如 required_tool=blogger_manager + required_tool_action=create_post
+        _called_tools = set()
+        _called_tool_actions = set()
+        _required_tool = (mission.get("required_tool") or "").strip()
+        _required_action = (mission.get("required_tool_action") or "").strip().lower()
         _SEARCH_LIMITS = {
             "web_search":    SEARCH_BUDGET_WEB_SEARCH,
             "read_rss":      SEARCH_BUDGET_READ_RSS,
@@ -354,7 +366,7 @@ class MissionTaskRunner:
         start_round = 0
         if _saved:
             sr = _saved.get("round", -1) + 1
-            if 0 < sr < AGENT_MAX_STEPS:
+            if 0 < sr < _max_steps:
                 start_round = sr
                 sess["messages"]   = _saved.get("messages", sess["messages"])
                 final_report       = _saved.get("final_report", "") or final_report
@@ -365,7 +377,7 @@ class MissionTaskRunner:
             else:
                 _ckpt.delete_mission(mission_id)
 
-        for _round in range(start_round, AGENT_MAX_STEPS):
+        for _round in range(start_round, _max_steps):
             had_tool_calls = False
             _retry_round = False
             _round_timed_out = False
@@ -406,7 +418,7 @@ class MissionTaskRunner:
                     log.warning(f"❌ [{mission_id}] 預先壓縮失敗: {_ce}")
 
             # 🧭 進度感知提示：讓 AI 知道還剩幾輪，避免無止盡搜尋
-            _remaining = AGENT_MAX_STEPS - _round
+            _remaining = _max_steps - _round
             if _remaining <= 5 and _remaining > 3:
                 sess["messages"].append({"role": "user", "content": f"【進度提醒】你還剩 {_remaining} 輪。請開始收斂資料，準備產出最終報告，不要再發起新的搜尋。"})
             elif _remaining <= 3 and _remaining > 1:
@@ -519,6 +531,7 @@ class MissionTaskRunner:
                 elif event_type == "tool_call":
                     tool_id = mcp_event.get("tool_id")
                     tool_name = mcp_event.get("tool_name")
+                    _called_tools.add(tool_name)
                     had_tool_calls = True  # 所有工具呼叫都應計入，確保 AI 能在下一輪讀取結果
                     consecutive_short_rounds = 0  # 有工具呼叫 → 重置短回覆計數器
                     sess["_urge_count"] = 0  # 有工具呼叫 → 重置停滯催促計數器
@@ -550,6 +563,12 @@ class MissionTaskRunner:
 
                     try:
                         tool_result = await self.tool_executor.execute_tool_structured(tool_name, mcp_event.get("arguments", {}))
+
+                        # 🎯 追蹤「工具 + action」成功紀錄，供完成條件守衛判斷
+                        _tool_args = mcp_event.get("arguments", {}) or {}
+                        _act = str(_tool_args.get("action", "")).strip().lower()
+                        if tool_result.ok and _act:
+                            _called_tool_actions.add(f"{tool_name}:{_act}")
 
                         # 記錄到 RunTracer
                         tracer.add_event(
@@ -621,7 +640,7 @@ class MissionTaskRunner:
                     # ⚠️ 安全限制：
                     #   - 只對短文字 (<200 chars) 啟用，避免抓取報告中的範例文字
                     #   - 倒數 3 輪內完全停用，讓 AI 專注產出報告
-                    _remaining = AGENT_MAX_STEPS - _round
+                    _remaining = _max_steps - _round
                     if not had_tool_calls and final_text and len(final_text) < 200 and _remaining > 3:
                         tool_patterns = [
                             r'(\w+)\s*\((.*?)\)',               # tool_name(args)
@@ -713,7 +732,7 @@ class MissionTaskRunner:
                             finish_reason=mcp_event.get("finish_reason") if 'mcp_event' in dir() else None
                         )
 
-                        if stall_result.is_stalled and _round < AGENT_MAX_STEPS - 1:
+                        if stall_result.is_stalled and _round < _max_steps - 1:
                             urge_count = sess.get("_urge_count", 0)
                             sess["_urge_count"] = urge_count + 1
                             log.info(f"🔍 [Mission {mission_id}] 偵測到{stall_result.stall_type}停滯（無工具呼叫），注入催促指令（第 {urge_count + 1} 次）")
@@ -770,9 +789,47 @@ class MissionTaskRunner:
             # AI 自己說「完成」的自然語言關鍵字
             done_keywords = ["已完成", "最終報告", "總結完畢", "不再需要工具", "報告完畢", "任務結束"]
             is_ai_done = not had_tool_calls and any(k in last_content for k in done_keywords)
-            if not had_tool_calls and not any(k in last_content for k in abort_keywords):
+
+            # 🎯 完成條件守衛：必要工具／動作尚未完成 → 注入催促並繼續下一輪
+            _gate_continue = False
+            _gate_satisfied = True
+            if _required_tool:
+                if _required_action:
+                    _gate_satisfied = f"{_required_tool}:{_required_action}" in _called_tool_actions
+                else:
+                    _gate_satisfied = _required_tool in _called_tools
+
+            if not had_tool_calls and not _gate_satisfied:
+                _gate_count = sess.get("_required_gate_count", 0)
+                _gate_target = (
+                    f"`{_required_tool}` 的 `{_required_action}` 動作"
+                    if _required_action else f"`{_required_tool}`"
+                )
+                if _gate_count < 4:
+                    sess["_required_gate_count"] = _gate_count + 1
+                    _gate_continue = True
+                    log.warning(
+                        f"🎯 [Mission {mission_id}] 必要工具 {_gate_target} 尚未完成，"
+                        f"阻止提前結束（第 {_gate_count + 1} 次催促）"
+                    )
+                    sess["messages"].append({
+                        "role": "user",
+                        "content": (
+                            f"【完成條件未達成】你尚未成功執行 {_gate_target}。"
+                            f"請立刻呼叫工具完成它（例如建立草稿並取得 post_id），"
+                            f"不要只輸出計畫、進度說明或總結。"
+                            f"若工具回傳錯誤，請修正參數後重新呼叫。"
+                        ),
+                    })
+                else:
+                    log.error(
+                        f"🎯 [Mission {mission_id}] 必要工具 {_gate_target} 多次催促仍未完成，"
+                        f"放棄並進入安全網"
+                    )
+
+            if not had_tool_calls and not _gate_continue and not any(k in last_content for k in abort_keywords):
                 break
-            if is_ai_done:
+            if is_ai_done and not _gate_continue:
                 log.info(f"✅ [Mission {mission_id}] AI 自行宣告完成，跳出執行迴圈")
                 break
             # 🚨 若已達硬性終止，跳出外層 for 迴圈進安全網

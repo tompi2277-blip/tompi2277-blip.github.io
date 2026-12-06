@@ -173,7 +173,7 @@ class SecurityGuard:
     @staticmethod
     def load_allowed_packages():
         """
-        從 requirements_agent.txt 讀取允許的套件清單
+        ? requirements_agent.txt ?????????
         """
         allowed = []
         req_path = os.path.join(BASE_DIR, "requirements_agent.txt")
@@ -182,7 +182,19 @@ class SecurityGuard:
                 for line in f:
                     line = line.strip()
                     if line and not line.startswith("#"):
-                        # 去除版本號，僅保留套件名稱
-                        pkg = line.split('==')[0].split('>=')[0].strip().lower()
-                        allowed.append(pkg)
+                        # ???????????
+                        line = line.split("#", 1)[0].strip()
+                        pkg = (
+                            line.split("==")[0]
+                            .split(">=")[0]
+                            .split("<=")[0]
+                            .split("~=")[0]
+                            .split("!=")[0]
+                            .split(">")[0]
+                            .split("<")[0]
+                            .strip()
+                            .lower()
+                        )
+                        if pkg:
+                            allowed.append(pkg)
         return allowed

@@ -108,6 +108,12 @@ ALLOWED_IMPORTS = [
     "feedparser",     # RSS/Atom Feed 解析
     "ddgs",           # DuckDuckGo 搜尋
     "curl_cffi",      # 高相容性 HTTP（繞過反爬蟲）
+    "googleapiclient", # google-api-python-client 的實際匯入名
+    "google",          # google-auth / google-api-* 命名空間（google.oauth2 等）
+    "google_auth_oauthlib", # google-auth-oauthlib ??????
+    "google_auth_httplib2", # google-auth-httplib2 ??????
+    "httplib2",        # google-api-python-client dependency
+    "uritemplate",     # google-api-python-client dependency
     # 工具
     "tqdm",           # 進度條
     "pytz",           # 時區處理

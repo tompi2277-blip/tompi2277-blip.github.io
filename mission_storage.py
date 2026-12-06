@@ -81,7 +81,9 @@ class MissionStorage:
         return None
 
     def add_mission(self, topic, requirements, frequency, skills=None, template=None,
-                     thinking_enabled=False, reasoning_effort="medium"):
+                     thinking_enabled=False, reasoning_effort="medium",
+                     model_override=None, provider_override=None, required_tool=None,
+                     required_tool_action=None, max_steps=None):
         if template is None:
             template = auto_classify_mission_type(topic, requirements)
         mid = str(uuid.uuid4())[:8]
@@ -95,6 +97,11 @@ class MissionStorage:
             "template": template,
             "thinking_enabled": thinking_enabled,
             "reasoning_effort": reasoning_effort,
+            "model_override": model_override or None,
+            "provider_override": provider_override or None,
+            "required_tool": required_tool or None,
+            "required_tool_action": required_tool_action or None,
+            "max_steps": int(max_steps) if max_steps else None,
             "last_run": None,
             "next_run": datetime.now().isoformat(),
             "created_at": datetime.now().isoformat(),

@@ -39,6 +39,11 @@ evals/results/
 # Backups
 backup/
 
+# Credentials / secrets
+certs/
+client_secret_*.json
+blogger_token.json
+
 # Environments
 .env
 .venv
