@@ -1,4 +1,3 @@
----
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 
@@ -11,7 +10,7 @@ export async function GET(context) {
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,
-      link: `/posts/${post.slug}/`,
+      link: `/posts/${post.id.replace('.md', '')}/`,
       pubDate: post.data.pubDate,
       categories: post.data.tags,
       author: post.data.author,
@@ -19,4 +18,3 @@ export async function GET(context) {
     customData: `<language>zh-TW</language>`,
   });
 }
----
