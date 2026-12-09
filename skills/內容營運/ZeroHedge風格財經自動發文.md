@@ -1,8 +1,9 @@
 ---
-name: Zero Hedge 風格財經自動發文 v1.3
+name: Zero Hedge 風格財經自動發文 v1.4
 description: 每日自動產出中文財經與市場評論草稿，含數據圖表、來源引用、去重與品質檢查，透過 blogger_manager 發佈到 Blogger。
-version: '1.3'
+version: '1.4'
 changelog:
+- 'v1.4: 發布段改為 find-or-update：先 list_posts 查重，既有文章一律 update_post，禁止 delete_post + create_post 重建'
 - 'v1.3: 改用部落格版面元件（數據卡、重點框、目錄、來源框、免責聲明）'
 - 'v1.2: 每篇固定加入「美股連動」段落，要求美股指數／殖利率／VIX 數據與台股傳導'
 - 'v1.1: 加入 AI 腔禁則與改寫示例；要求觀點段先數據後判斷'
@@ -224,9 +225,16 @@ metadata:
 
 若 `IMGBB_API_KEY` 未設定：仍可發文字草稿，並在回報中註明「圖片未上傳」。
 
-## 6. 發草稿
+## 6. 發布（既有文章一律更新）
 
-呼叫：
+發布前先查重：
+
+```
+blogger_manager(action='list_posts', status='live', order_by='published', max_results=20)
+```
+
+- 比對近 20 篇標題／labels；命中同一主題 → `update_post`，不要重發。
+- 查無既有文章 → 才 `create_post`：
 
 ```
 blogger_manager(
@@ -238,8 +246,14 @@ blogger_manager(
 )
 ```
 
+- 修改已發布文章：
+```
+blogger_manager(action='update_post', post_id='...', title='...', content='...', labels='...')
+```
 - 內容必須是合法 HTML。
 - 發布後記錄 `post_id` 與預覽方式。
+- **禁止 `delete_post` + `create_post` 重建**；「重新發」「修改」「修正」都只用 `update_post`。
+- 只有使用者明確說「刪除這篇文章」並確認後，才可 `delete_post(confirm_delete=true)`。
 
 ## 7. 回報
 

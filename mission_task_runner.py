@@ -24,6 +24,22 @@ from run_trace import RunTracer
 from checkpoint import CheckpointManager
 MISSIONS_OUTPUT_DIR = os.path.join(BASE_DIR, "output", "missions")
 
+# 發布類動作視為等價：任務要求 create_post 時，成功 update_post 也算完成
+_PUBLISH_ACTIONS = {"create_post", "update_post"}
+
+
+def _required_action_satisfied(required_tool: str, required_action: str,
+                               called_actions: set) -> bool:
+    if not required_tool:
+        return True
+    if not required_action:
+        return False
+    if f"{required_tool}:{required_action}" in called_actions:
+        return True
+    if required_tool == "blogger_manager" and required_action in _PUBLISH_ACTIONS:
+        return any(f"blogger_manager:{a}" in called_actions for a in _PUBLISH_ACTIONS)
+    return False
+
 # 每輪 LLM 生成超時上限（秒）：超過此時間強制跳出本輪，避免模型卡住拖垮整個任務
 ROUND_TIMEOUT_SECONDS = 90
 
@@ -802,7 +818,9 @@ class MissionTaskRunner:
             _gate_satisfied = True
             if _required_tool:
                 if _required_action:
-                    _gate_satisfied = f"{_required_tool}:{_required_action}" in _called_tool_actions
+                    _gate_satisfied = _required_action_satisfied(
+                        _required_tool, _required_action, _called_tool_actions
+                    )
                 else:
                     _gate_satisfied = _required_tool in _called_tools
 
@@ -880,7 +898,7 @@ class MissionTaskRunner:
         # 🎯 安全網前完成條件檢查：若任務指定了必要工具但未成功呼叫，強制嘗試一次
         if _required_tool:
             _gate_satisfied = (
-                f"{_required_tool}:{_required_action}" in _called_tool_actions
+                _required_action_satisfied(_required_tool, _required_action, _called_tool_actions)
                 if _required_action
                 else _required_tool in _called_tools
             )
@@ -893,27 +911,35 @@ class MissionTaskRunner:
                     f"🎯 [Mission {mission_id}] 安全網前檢查：必要工具 {_gate_target} 尚未完成，"
                     f"強制嘗試呼叫"
                 )
-                try:
-                    force_result = await self.tool_executor.execute_tool_structured(
-                        _required_tool,
-                        {"action": _required_action} if _required_action else {},
-                    )
-                    if force_result.ok:
-                        log.info(
-                            f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 成功"
-                        )
-                        _called_tools.add(_required_tool)
-                        if _required_action:
-                            _called_tool_actions.add(f"{_required_tool}:{_required_action}")
-                    else:
-                        log.error(
-                            f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 失敗："
-                            f"{force_result.summary}"
-                        )
-                except Exception as fe:
+                if _required_tool == "blogger_manager" and _required_action in _PUBLISH_ACTIONS:
+                    # create_post / update_post 需要 title/content，系統無法代填；
+                    # 硬呼叫只會拿到參數錯誤，這裡只記錄，交由下一輪 Agent 完成。
                     log.error(
-                        f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 異常：{fe}"
+                        f"🎯 [Mission {mission_id}] 無法強制呼叫 {_gate_target}："
+                        f"blogger_manager 發布需要 title/content，請 Agent 於下一輪完成"
                     )
+                else:
+                    try:
+                        force_result = await self.tool_executor.execute_tool_structured(
+                            _required_tool,
+                            {"action": _required_action} if _required_action else {},
+                        )
+                        if force_result.ok:
+                            log.info(
+                                f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 成功"
+                            )
+                            _called_tools.add(_required_tool)
+                            if _required_action:
+                                _called_tool_actions.add(f"{_required_tool}:{_required_action}")
+                        else:
+                            log.error(
+                                f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 失敗："
+                                f"{force_result.summary}"
+                            )
+                    except Exception as fe:
+                        log.error(
+                            f"🎯 [Mission {mission_id}] 安全網前強制呼叫 {_gate_target} 異常：{fe}"
+                        )
 
         # 安全網邏輯：若最終報告還是太短或不存在
         if not final_report or len(final_report) < 200 or any(k in final_report for k in ["搜尋中", "資訊不足"]):

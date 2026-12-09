@@ -129,7 +129,10 @@ BLOGGER_TOOLS_SCHEMA = [
                 "首次使用請先 list_blogs；若未授權會提示先執行 authorize。"
                 "blog_id 省略時會讀 .env 的 BLOGGER_BLOG_ID。"
                 "create_post 可搭配 publish_at 排程未來發布（RFC3339），is_draft=true 則存草稿。"
-                "⚠️ delete_post 無法復原，呼叫前請先向使用者確認。"
+                "⚠️ 修改已發布文章一律用 update_post（保留 URL 與 post_id）；"
+                "禁止 delete_post + create_post 重建。delete_post 僅供明確刪除需求，需 confirm_delete=true，"
+                "且建立未滿 10 分鐘的文章會被拒絕。"
+                "create_post 會自動偵測近 7 天相似標題，命中時會提示改用 update_post。"
             ),
             "parameters": {
                 "type": "object",
@@ -154,7 +157,10 @@ BLOGGER_TOOLS_SCHEMA = [
                     "max_chars": {"type": "integer", "description": "get_post 回傳內容上限（預設 12000 字元）"},
                     "view": {"type": "string", "enum": ["ADMIN", "AUTHOR", "READER"], "description": "讀取視角（預設 ADMIN，才看得到草稿）"},
                     "publish_at": {"type": "string", "description": "create_post 排程發布時間（RFC3339，如 2026-12-07T08:00:00+08:00）；is_draft=true 時忽略"},
-                    "image_path": {"type": "string", "description": "upload_image 的圖片路徑（如 output/chart.png）"}
+                    "image_path": {"type": "string", "description": "upload_image 的圖片路徑（如 output/chart.png）"},
+                    "confirm_delete": {"type": "boolean", "description": "delete_post 專用：僅在使用者明確要求刪除並確認後設為 true；未帶會被拒絕"},
+                    "force_delete_recent": {"type": "boolean", "description": "delete_post 專用：文章建立未滿 10 分鐘時，若確定仍要刪除才設為 true"},
+                    "allow_duplicate": {"type": "boolean", "description": "create_post 專用：預設會阻止近 7 天標題高度相似的重複文章；確定要建立重複文章才設為 true"}
                 },
                 "required": ["action"]
             }
