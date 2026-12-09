@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PostCard from '../components/PostCard.astro';
+import TagList from '../components/TagList.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('posts');
+const allTags = [...new Set(posts.flatMap(post => post.data.tags))];
+---
+
+<BaseLayout title="所有文章 | 大湯姆的量化投資筆記" description="大湯姆的量化投資筆記完整文章列表，涵蓋台股、美股量化分析、總經環境、波動率建模、槓桿數學、REY 指標、GARCH、蒙地卡羅模擬等主題。">
+  <Header slot="header" />
+  
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <div class="lg:col-span-3">
+      <header class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">所有文章</h1>
+        <p class="text-slate-600 dark:text-slate-400">共 {posts.length} 篇文章，按發布時間倒序排列</p>
+      </header>
+      
+      <div class="space-y-6">
+        {posts.map(post => <PostCard {...post.data} />)}
+      </div>
+      
+      <!-- Pagination -->
+      <nav class="mt-10 flex items-center justify-center gap-2" aria-label="分頁">
+        <button class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-dark-card border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50" disabled>上一頁</button>
+        <button class="px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-primary-600 rounded-lg">1</button>
+        <button class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-dark-card border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">下一頁</button>
+      </nav>
+    </div>
+    
+    <aside class="lg:col-span-1">
+      <TagList tags={allTags} />
+    </aside>
+  </div>
+  
+  <Footer slot="footer" />
+</BaseLayout>

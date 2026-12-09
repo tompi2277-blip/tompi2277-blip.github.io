@@ -1,0 +1,37 @@
+---
+interface Props {
+  tags: string[];
+  currentTag?: string;
+}
+const { tags, currentTag } = Astro.props;
+const tagCounts: Record<string, number> = {};
+// 這裡實際上會從所有文章統計，先用模擬資料
+const mockCounts: Record<string, number> = {
+  '台股': 8, '美股': 10, '量化金融': 5, '波動率': 4, '槓桿': 3,
+  '總經': 6, 'REY': 3, 'GARCH': 2, '出口管制': 1, '半導體': 4,
+  '美國政治': 1, '風險分析': 1, '國會聽證會': 1, '黃仁勳': 2, 'NVIDIA': 2,
+  '本益比': 1, '估值': 1, '通膨': 2, '蒙地卡羅': 1, '幾何報酬率': 1,
+  '數學': 1, '財報': 1, '標普500': 2, 'EPS': 2, '預測': 3, 'Fed': 3,
+  '衰退模型': 1, '事件驅動': 1, '財經': 1, 'AI出口管制': 1, 'FOMC': 2,
+  '投資分析': 1, 'AI': 1, '2026': 1
+};
+---
+<aside class="bg-white dark:bg-dark-card rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+  <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">標籤雲</h3>
+  <div class="flex flex-wrap gap-2">
+    {tags.map(tag => (
+      <a 
+        href={`/tags/${encodeURIComponent(tag)}`}
+        class={`px-3 py-1.5 text-sm font-medium rounded-full transition-all duration-200 ${
+          currentTag === tag
+            ? 'bg-primary-600 text-white shadow-lg shadow-primary-500/25'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-100 dark:hover:bg-primary-900/30 hover:text-primary-700 dark:hover:text-primary-300'
+        }`}
+        aria-current={currentTag === tag ? 'page' : undefined}
+      >
+        {tag}
+        <span class="ml-1.5 text-xs opacity-70">({mockCounts[tag] || 1})</span>
+      </a>
+    ))}
+  </div>
+</aside>
