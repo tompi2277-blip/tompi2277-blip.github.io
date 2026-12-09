@@ -1,0 +1,32 @@
+---
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id.replace('.md', '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const postData = post.data;
+---
+
+<PostLayout 
+  title={postData.title} 
+  description={postData.description}
+  pubDate={postData.pubDate.toISOString()}
+  updatedDate={postData.updatedDate?.toISOString()}
+  tags={postData.tags}
+  author={postData.author}
+  canonicalURL={postData.canonicalURL}
+  ogImage={postData.ogImage}
+  readingTime={postData.readingTime}
+  headings={headings}
+  content={null}
+>
+  <Content />
+</PostLayout>

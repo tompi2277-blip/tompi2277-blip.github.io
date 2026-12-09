@@ -16,7 +16,7 @@ interface Props {
   ogImage?: string;
   readingTime?: string;
   headings: { depth: number; slug: string; text: string }[];
-  content: string;
+  content?: string;
 }
 const { title, description, pubDate, updatedDate, tags, author, canonicalURL, ogImage, readingTime, headings, content } = Astro.props;
 const formattedDate = new Date(pubDate).toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -74,7 +74,9 @@ const formattedUpdated = updatedDate ? new Date(updatedDate).toLocaleDateString(
       </header>
       
       <!-- Article Content -->
-      <div class="prose-custom prose-img:rounded-xl prose-headings:font-bold prose-headings:text-slate-900 dark:prose-headings:text-white prose-a:text-primary-600 dark:prose-a:text-primary-400 prose-a:no-underline hover:prose-a:underline" set:html={content} />
+      <div class="prose-custom prose-img:rounded-xl prose-headings:font-bold prose-headings:text-slate-900 dark:prose-headings:text-white prose-a:text-primary-600 dark:prose-a:text-primary-400 prose-a:no-underline hover:prose-a:underline">
+        <slot />
+      </div>
       
       <!-- Footer Meta -->
       <footer class="border-t border-slate-200 dark:border-slate-800 pt-6 space-y-4">
