@@ -84,7 +84,8 @@ ALLOWED_IMPORTS = [
     "tensorflow",     # 深度學習
     "torch",          # PyTorch
     # 檔案與資料處理
-    "openpyxl",       # Excel 讀寫
+    "openpyxl",       # Excel 讀寫（.xlsx / .xlsm）
+    "xlrd",           # 舊版 Excel 讀取（.xls / BIFF；openpyxl 不支援 .xls）
     "pyarrow",        # 高效能資料格式
     "PIL",            # 圖片處理（Pillow）
     "pillow",         # Pillow 別名
@@ -175,11 +176,10 @@ LOG_TOOL_CALL_PARAMETERS = False         # 是否在一般日誌中完整輸出�
 
 
 # ============================================================
-# --- 7. 記憶設定 ---
+# --- 7. 記憶與快取設定 ---
 # ============================================================
-MEMORY_DIR             = os.path.join(BASE_DIR, "memory")
-MEMORY_LONG_MAX_ITEMS  = 10   # 注入 system prompt 的長期記憶上限（筆）
-MEMORY_QUERY_MAX_ITEMS = 20   # load_memory 工具查詢時顯示上限（筆）
+MEMORY_DIR             = os.path.join(BASE_DIR, "memory")          # 短期記憶（當日）
+CACHE_DIR              = os.path.join(BASE_DIR, "data", "cache")    # 搜尋快取
 
 # ============================================================
 # --- 8. Agent 執行參數 ---
@@ -322,7 +322,7 @@ SKILL_TOOL_MAP = {
 def init_directories():
     """啟動時自動檢查並建立所有必要目錄"""
     # 建立所有可讀寫目錄與系統必要目錄
-    target_dirs = ALLOWED_PATHS + [LOG_DIR, MEMORY_DIR, SESSION_LOG_DIR]
+    target_dirs = ALLOWED_PATHS + [LOG_DIR, MEMORY_DIR, CACHE_DIR, SESSION_LOG_DIR]
     for path in target_dirs:
         if not os.path.exists(path):
             try:

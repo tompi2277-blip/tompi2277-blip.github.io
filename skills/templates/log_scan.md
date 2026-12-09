@@ -60,4 +60,3 @@ changelog:
 
 【✅ 允許工具】
 - `file_manager(action='read')` — 讀取報告和摘要
-- `save_memory` — 儲存重要發現到長期記憶

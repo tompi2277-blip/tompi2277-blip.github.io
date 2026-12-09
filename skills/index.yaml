@@ -14,8 +14,6 @@ skills:
   - fetch_webpage
   - read_rss
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v3.0: 優化爬蟲效率，改用 Reddit JSON 數據介面'
@@ -34,8 +32,6 @@ skills:
   - fetch_webpage
   - read_rss
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，建立標準化技能結構'
@@ -54,8 +50,6 @@ skills:
   - fetch_webpage
   - read_rss
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v2.5: 更新版本格式，修正腳本路徑'
@@ -74,8 +68,6 @@ skills:
   - fetch_webpage
   - read_rss
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v4.0-v4.3: 同步基準至核心規則，移除冗餘文字'
@@ -97,8 +89,6 @@ skills:
   - fetch_webpage
   - read_rss
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，建立標準化技能結構'
@@ -121,8 +111,6 @@ skills:
   - bash
   - run_python
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，建立標準化技能結構'
@@ -144,8 +132,6 @@ skills:
   - bash
   - run_python
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，建立標準化技能結構'
@@ -162,8 +148,6 @@ skills:
   - bash
   - run_python
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，建立標準化技能結構'
@@ -184,8 +168,6 @@ skills:
   - xlsx_manager
   - run_python
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，建立標準化技能結構'
@@ -207,8 +189,6 @@ skills:
   - xlsx_manager
   - run_python
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，建立標準化技能結構'
@@ -230,8 +210,6 @@ skills:
   - xlsx_manager
   - run_python
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v2.0: 新增 .ppt 轉換流程、視覺層級規範、圖表整合、頁碼與章節頁設計指引'
@@ -253,8 +231,6 @@ skills:
   - xlsx_manager
   - run_python
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，建立標準化技能結構'
@@ -271,8 +247,6 @@ skills:
   - edit
   - bash
   - file_manager
-  - save_memory
-  - load_memory
   metadata:
     version: '1.0'
   version: '1.0'
@@ -294,8 +268,6 @@ skills:
   - fetch_webpage
   - read_rss
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.0'
   changelog:
   - 'v1.0: 初始版本，總經新聞採集過濾與加權評分-5到+5，對齊核心規則 v6.8'
@@ -315,8 +287,6 @@ skills:
   - fetch_webpage
   - read_rss
   - file_manager
-  - save_memory
-  - load_memory
   version: '1.6'
   changelog:
   - 'v1.6: 對應技能 v1.10，選股改單一絕對門檻（tanh>0.5）；Alpha_120D 由硬門檻降為軟權重（走alpha_rank、alpha=None不剔除），刪除require_alpha_positive開關；新增RANK_FLOOR=0.10夾分位下限避免隱性歸零；新增稽核欄位negative_alpha_codes/alpha_none_codes/saturated_ratio/ordering_collapsed'

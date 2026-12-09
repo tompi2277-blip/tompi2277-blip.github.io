@@ -10,7 +10,7 @@ from config import (
     SKILL_SCAN_EXCLUDE_DIRS,
     SKILL_UNLOAD_KEEP_ROUNDS, SKILL_UNLOAD_ENABLED,
 )
-from memory_manager import load_long_memory, load_short_memory
+from memory_manager import load_short_memory
 from mcp_session_state import SessionState
 from mcp_context_engine import ContextEngine
 
@@ -182,9 +182,6 @@ class SessionManager:
                     full_prompt += f"- {skill_file}：{first_line}\n"
                 full_prompt += "\n"
 
-        long_mem = load_long_memory(context_label=f"session_build_{sess.get('session_id', 'unknown')}")
-        if long_mem: full_prompt += f"【💡 歷史執行經驗與長期記憶】\n{long_mem}\n\n"
-        
         short_mem = load_short_memory(context_label=f"session_build_{sess.get('session_id', 'unknown')}")
         if short_mem: full_prompt += f"{short_mem}\n\n"
         

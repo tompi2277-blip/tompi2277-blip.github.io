@@ -16,8 +16,6 @@ allowed-tools:
 - xlsx_manager
 - run_python
 - file_manager
-- save_memory
-- load_memory
 metadata:
   version: '1.0'
 version: '1.0'

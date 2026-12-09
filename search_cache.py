@@ -4,9 +4,9 @@ search_cache.py
 讓同一天內跨 session（定時任務 / 單次對話 / MCP 子進程）的相同查詢可直接命中，節省搜尋開銷。
 
 設計：
-- 獨立檔案 MEMORY_DIR/search_cache.jsonl，不污染短期記憶 short.jsonl。
+- 獨立檔案 CACHE_DIR/search_cache.jsonl，不污染短期記憶 short.jsonl。
 - 「當天內」有效：讀取時懶清理非今日記錄（比照 _prune_short_memory_file）。
-- 統計（命中/未命中/寫入）落地於 MEMORY_DIR/search_cache_stats.json，
+- 統計（命中/未命中/寫入）落地於 CACHE_DIR/search_cache_stats.json，
   因為工具在 MCP 子進程執行，純記憶體統計對主進程 UI 形同虛設；檔案可跨進程共享。
 - 失敗安全：所有 I/O 皆 try/except，快取出錯僅記錄、絕不影響正常搜尋。
 """
@@ -14,10 +14,10 @@ import os
 import json
 from datetime import datetime
 
-from config import MEMORY_DIR
+from config import CACHE_DIR
 from logger import log
 
-SEARCH_CACHE_FILE = os.path.join(MEMORY_DIR, "search_cache.jsonl")
+SEARCH_CACHE_FILE = os.path.join(CACHE_DIR, "search_cache.jsonl")
 
 try:
     from config import SEARCH_CACHE_ENABLED
@@ -25,7 +25,7 @@ except ImportError:
     SEARCH_CACHE_ENABLED = True
 
 # ── 當日命中統計（檔案落地，跨進程共享；依日期跨午夜歸零）──────
-SEARCH_CACHE_STATS_FILE = os.path.join(MEMORY_DIR, "search_cache_stats.json")
+SEARCH_CACHE_STATS_FILE = os.path.join(CACHE_DIR, "search_cache_stats.json")
 
 _DEFAULT_STATS = {
     "hits": {"ws": 0, "rss": 0, "wp": 0},
@@ -62,7 +62,7 @@ def _load_stats() -> dict:
 
 def _save_stats(stats: dict):
     try:
-        os.makedirs(MEMORY_DIR, exist_ok=True)
+        os.makedirs(CACHE_DIR, exist_ok=True)
         with open(SEARCH_CACHE_STATS_FILE, "w", encoding="utf-8") as f:
             json.dump(stats, f, ensure_ascii=False)
     except OSError as e:
@@ -121,7 +121,7 @@ def _read_all() -> list[dict]:
 
 def _write_all(records: list[dict]):
     try:
-        os.makedirs(MEMORY_DIR, exist_ok=True)
+        os.makedirs(CACHE_DIR, exist_ok=True)
         with open(SEARCH_CACHE_FILE, "w", encoding="utf-8") as f:
             for r in records:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")

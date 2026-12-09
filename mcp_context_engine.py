@@ -8,7 +8,7 @@ from config import (
     SKILL_INJECT_TAG
 )
 from mcp_session_state import SessionState
-from memory_manager import save_memory
+from memory_manager import save_short_memory
 
 class ContextEngine:
     @staticmethod
@@ -178,7 +178,7 @@ class ContextEngine:
             if facts_match:
                 for line in facts_match.group(1).strip().splitlines():
                     line = line.strip().lstrip("- ").lstrip("* ").strip()
-                    if len(line) > 5: save_memory(line, memory_type="short", context_label=f"compress_{session_id}")
+                    if len(line) > 5: save_short_memory(line, context_label=f"compress_{session_id}")
         except Exception as e:
             log.debug(f"[ContextEngine] 壓縮時同步 short memory 失敗: {e}")
         

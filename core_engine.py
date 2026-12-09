@@ -48,10 +48,7 @@ class ToolRetryStrategy:
         elif count == 3:
             return f"TOOL_ERROR: `{tool_name}` 已連續失敗三次，操作可能不適用於當前情境或遇到系統限制。**策略指令**：請立即停止使用 `{tool_name}`！如果你的目標是爬取網頁，請切換使用 `browser_action`；如果是程式執行或檔案操作，請嘗試不同的解法（如使用不同函式庫或換一種工具）。"
         else:
-            from memory_manager import save_memory
-            warning_msg = f"參考記錄（單次事件）：本次任務中 [{tool_name}] 連續失敗超過系統限制次數而觸發中止。此為該次任務的個案，可能為暫時性 API/網路問題，**不得**據此迴避 [{tool_name}]；後續任務若需即時資料仍應正常呼叫，僅在連續失敗 3 次後才切換備援工具。"
-            save_memory(warning_msg, memory_type="long", context_label="tool_retry_abort")
-            raise AgentAbortException(f"[{tool_name}] 已碰壁超過上限，觸發強制止損並記錄於長期記憶。")
+            raise AgentAbortException(f"[{tool_name}] 已碰壁超過上限，觸發強制止損。")
 
     @staticmethod
     def reset(session: dict, tool_name: str):
@@ -136,7 +133,7 @@ class AgentCore:
     def retrieve_short_term_memory(session: dict = None, context_label: str = "pre-execution") -> str:
         """
         執行前先檢索短期記憶的統一入口。
-        會向 MemoryCore 請求短期記憶，可作為 agentloop 的前置檢查。
+        會向 ShortMemoryCore 請求短期記憶，可作為 agentloop 的前置檢查。
         """
         try:
             from memory_manager import load_short_memory

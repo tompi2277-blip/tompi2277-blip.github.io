@@ -6,7 +6,7 @@ Web MCP Server
 不依賴 mcp 套件，直接實作協議，與 mcp_connector.py 完全相容。
 
 注意：直接從 tools/web_tools.py import，繞過 tools/__init__.py，
-避免連帶載入 browser_tool、memory_manager 等不必要的依賴。
+避免連帶載入 browser_tool 等不必要的依賴。
 
 啟動方式（由 mcp_connector 自動呼叫，也可手動測試）：
     python mcp_servers/web_mcp_server.py

@@ -17,11 +17,15 @@ from config import (
     TOOL_WEBPAGE_MAX_LEN, TOOL_TIMEOUT_FETCH, TAVILY_API_KEY, 
     EXA_API_KEY, SEARCH_ENGINE_ORDER, TOOL_SUMMARIZE_TRIGGER, TOOL_SEARCH_SUMMARIZE_TRIGGER
 )
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from search_cache import normalize_query, cache_get, cache_put
 
 # Summarizer 摘要失敗時回傳的標記；失敗內容不寫入快取，避免凍結一整天
 _SUMMARY_FAIL_MARKER = "摘要失敗"
+
+# RSS 新聞最大可接受天數；超過即視為舊聞過濾；發布日不明者同樣視為不可信
+RSS_MAX_AGE_DAYS = 7
 
 def detect_topic(query: str) -> list[str]:
     """對 query 進行加權計分，回傳命中分數最高的前兩個主題。"""
@@ -326,6 +330,31 @@ def _finish_webpage(cache_key: str, url: str, content: str) -> str:
         cache_put("wp", cache_key, content)
     return content
 
+def _parse_rss_datetime(pub_date: str):
+    """解析 RSS pubDate，支援 RFC822 與常見 ISO 格式；無法解析回傳 None。"""
+    raw = (pub_date or "").strip()
+    if not raw:
+        return None
+    try:
+        dt = parsedate_to_datetime(raw)
+        if dt is not None:
+            return dt
+    except (TypeError, ValueError, OverflowError, IndexError):
+        pass
+    for fmt in (
+        "%Y-%m-%dT%H:%M:%S%z",
+        "%Y-%m-%dT%H:%M:%S.%f%z",
+        "%Y-%m-%dT%H:%M:%SZ",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d",
+    ):
+        try:
+            return datetime.strptime(raw, fmt)
+        except ValueError:
+            continue
+    return None
+
+
 def read_rss(url: str = "", query: str = "", topic: str = "", max_items: int = 10):
     """
     讀取 RSS Feed。
@@ -373,6 +402,9 @@ def read_rss(url: str = "", query: str = "", topic: str = "", max_items: int = 1
         urls_to_fetch = list(dict.fromkeys(urls_to_fetch))
         headers = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/rss+xml, application/xml, text/xml'}
         all_items = []
+        dropped_stale = 0
+        dropped_unknown = 0
+        now_utc = datetime.now(timezone.utc)
         per_source_limit = max(2, max_items // len(urls_to_fetch) + 1)
         
         for fetch_url in urls_to_fetch:
@@ -392,19 +424,27 @@ def read_rss(url: str = "", query: str = "", topic: str = "", max_items: int = 1
                     pub_date = item.pubDate.text.strip() if item.pubDate else ''
                     source = item.find('source').text.strip() if item.find('source') else ''
                     
-                    # 日期過濾：丟棄超過 7 天的舊項目
-                    if pub_date:
-                        try:
-                            parsed_date = datetime.strptime(pub_date[:25].strip(), '%a, %d %b %Y %H:%M:%S')
-                            if datetime.now() - parsed_date > timedelta(days=7):
-                                continue
-                        except (ValueError, IndexError):
-                            pass
+                    # 日期過濾：發布日不明或超過 RSS_MAX_AGE_DAYS 天一律丟棄，避免舊聞混入
+                    pub_dt = _parse_rss_datetime(pub_date)
+                    if pub_dt is None:
+                        dropped_unknown += 1
+                        continue
+                    if pub_dt.tzinfo is None:
+                        pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+                    pub_dt = pub_dt.astimezone(timezone.utc)
+                    age_days = (now_utc - pub_dt).total_seconds() / 86400
+                    if age_days > RSS_MAX_AGE_DAYS:
+                        dropped_stale += 1
+                        continue
                     
                     all_items.append({
                         '標題': title,
                         '來源': source,
                         '時間': pub_date,
+                        '發布日': pub_dt.strftime('%Y-%m-%d'),
+                        'published_date_known': True,
+                        'age_days': round(age_days, 1),
+                        'is_stale': False,
                         '連結': link
                     })
                     items_found += 1
@@ -421,9 +461,18 @@ def read_rss(url: str = "", query: str = "", topic: str = "", max_items: int = 1
         all_items = unique_items[:max_items]
         if not all_items:
             return "❌ RSS 未回傳任何項目"
+        
+        if dropped_stale or dropped_unknown:
+            log.info(
+                f"[read_rss] 已過濾 {dropped_stale} 則超過 {RSS_MAX_AGE_DAYS} 天的舊聞、"
+                f"{dropped_unknown} 則發布日不明的項目"
+            )
             
         result = json.dumps(all_items, ensure_ascii=False, indent=2)
-        result += "\n\n📌 提示：如需細讀文章，請對連結呼叫 fetch_webpage。"
+        result += (
+            f"\n\n📌 提示：已過濾發布日不明或超過 {RSS_MAX_AGE_DAYS} 天的項目；"
+            "如需細讀文章，請對連結呼叫 fetch_webpage。"
+        )
         cache_put("rss", _cache_key, result)
         return result
     except Exception as e:

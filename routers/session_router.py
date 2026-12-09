@@ -1,6 +1,6 @@
 """
 routers/session_router.py
-Session、Token、技能、記憶相關 API：
+Session、Token、技能相關 API：
   GET  /api/session/tokens
   GET  /api/session/config
   POST /api/session/config
@@ -14,7 +14,6 @@ Session、Token、技能、記憶相關 API：
   GET  /api/tools/stats
   GET  /api/session/tool-stats
   GET  /api/skills
-  GET  /api/memory
 """
 import os
 import json
@@ -299,26 +298,3 @@ def list_skills():
                 continue
             skills.append(rel_path)
     return {"skills": skills}
-
-
-# ── 長期記憶 ──
-@router.get("/api/memory")
-def get_memory():
-    """提供給前端的長期記憶檢視 API"""
-    try:
-        from memory_manager import core_memory
-        records = []
-        if os.path.exists(core_memory.long_file):
-            with open(core_memory.long_file, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line:
-                        try:
-                            records.append(json.loads(line))
-                        except Exception:
-                            continue
-        records.reverse()
-        return {"memories": records, "count": len(records), "ok": True}
-    except Exception as e:
-        log.error(f"取得長期記憶失敗：{e}")
-        return JSONResponse({"error": str(e)}, status_code=500)

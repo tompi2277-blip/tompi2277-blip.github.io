@@ -675,7 +675,7 @@ class MissionTaskRunner:
                                         args = json.loads(clean_args)
                                     except Exception:
                                         # 依工具名稱正確映射參數，避免工具收到不接受的參數
-                                        _known_fallbacks = {"save_memory": "content", "send_discord": "message"}
+                                        _known_fallbacks = {"send_discord": "message"}
                                         _key = _known_fallbacks.get(target_tool)
                                         if _key is None:
                                             # 無法解析參數且工具無已知 fallback，不強制呼叫避免參數錯誤
@@ -983,17 +983,6 @@ class MissionTaskRunner:
                     log.error(f"安全網生成異常: {se}")
 
         if final_report:
-            # 記憶補存
-            try:
-                from memory_manager import load_memory
-                topic_tag = f"【{'監控' if mission_type in ('news', 'research') else '執行'}經驗/{mission['topic']}】"
-                if topic_tag not in load_memory("long", context_label=f"mission_{mission_id}_check"):
-                    sess["messages"].append({"role": "user", "content": f"【補存記憶指令】請立即呼叫 save_memory(memory_type='long')，內容格式：{topic_tag}..."})
-                    async for mcp_event in stream_mcp_response(sess["messages"], get_tools_schema(), sess.get("model_name"), provider=sess_provider(sess), thinking_enabled=False):
-                        if mcp_event.get("event_type") in ("done", "error"): break
-            except Exception as e:
-                log.debug(f"[Mission] 補存記憶失敗（已忽略）: {e}")
-
             self.save_report(mission_id, mission['topic'], final_report, mission_type)
 
             # 📝 同步到 session_logs (精簡日誌版)

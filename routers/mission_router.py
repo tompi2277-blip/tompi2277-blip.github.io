@@ -11,8 +11,6 @@ routers/mission_router.py
   GET    /api/missions/{mid}/checkpoint     — checkpoint 狀態
   POST   /api/missions/{mid}/checkpoint     — 手動儲存 checkpoint
   GET    /api/missions/{mid}/trace          — 取得執行軌跡
-  GET    /api/memory/stats                  — 記憶治理統計
-  POST   /api/memory/prune                  — 手動觸發記憶清理
 """
 import os
 import glob
@@ -262,30 +260,5 @@ def get_mission_trace(mid: str):
                 for t in tracers[:5]
             ]
         }
-    except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=500)
-
-
-# ── 記憶治理 API ─────────────────────────────────────────
-
-
-@router.get("/api/memory/stats")
-def get_memory_stats():
-    """取得記憶治理統計資料"""
-    try:
-        from memory_manager import governance_stats
-        stats = governance_stats()
-        return {"ok": True, "stats": stats}
-    except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=500)
-
-
-@router.post("/api/memory/prune")
-def trigger_memory_prune():
-    """手動觸發記憶治理清理"""
-    try:
-        from memory_manager import governance_prune
-        result = governance_prune()
-        return {"ok": True, "result": result}
     except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=500)

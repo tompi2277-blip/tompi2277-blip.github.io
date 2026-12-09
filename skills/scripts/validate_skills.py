@@ -27,7 +27,7 @@ KNOWN_TOOLS = {
     "python", "read_rss", "fetch_webpage", "web_search", "pdf_manager", "xlsx_manager",
     "pptx_manager", "docx_manager", "run_python", "run_python_file", "install_package",
     "python_execution",
-    "file_manager", "save_memory", "load_memory", "delete_memory",
+    "file_manager",
     "get_weather", "load_skill", "read_skill_resource", "run_skill_script",
     "screenshot", "read_image", "excel_export", "browser_action"
 }

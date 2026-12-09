@@ -79,14 +79,14 @@ PROVIDER_REGISTRY: dict[str, dict] = {
         "label":          "NVIDIA Build",
         "api_key":        lambda: os.getenv("NVIDIA_API_KEY", ""),
         "base_url":       "https://integrate.api.nvidia.com/v1",
-        "default_model":  "nvidia/nemotron-3-super-120b-a12b",
+        "default_model":  "nvidia/nemotron-3.5-super-vl-120b-a12b",
         "models": [
-            "nvidia/nemotron-3-super-120b-a12b",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
             "nvidia/nemotron-3-ultra-550b-a55b",
             "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         ],
         "model_context_sizes": {
-            "nvidia/nemotron-3-super-120b-a12b":           524288,
+            "nvidia/nemotron-3.5-super-vl-120b-a12b":      524288,
             "nvidia/nemotron-3-ultra-550b-a55b":           524288,
             "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": 131072,
         },
@@ -100,7 +100,7 @@ PROVIDER_REGISTRY: dict[str, dict] = {
         # ── 推理模式 ──────────────────────────────────────────────────
         "reasoning_mode": "none",         # provider 預設：大多數模型不支援推理
         "model_reasoning_modes": {
-            "nvidia/nemotron-3-super-120b-a12b":           "none",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b":      "none",
             "nvidia/nemotron-3-ultra-550b-a55b":           "none",
             "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": "none",
         },
@@ -368,12 +368,12 @@ FAILOVER_CHAIN: dict[str, list[tuple[str, str, str]]] = {
     ],
     # ── NVIDIA 系列 ──
     # 第一順位改為 agnes-3.0-flash（避開已配額用盡的 gemini-3.8）
-    "nvidia/nvidia/nemotron-3-super-120b-a12b": [
+    "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b": [
         ("agnes",     "agnes-3.0-flash",                            "Agnes 3.0 Flash"),
         ("gemini",    "gemini-3.5-flash-lite",                      "Gemini 3.5 Flash-Lite"),
     ],
     "nvidia/nvidia/nemotron-3-ultra-550b-a55b": [
-        ("nvidia",    "nvidia/nemotron-3-super-120b-a12b",            "Nemotron Super 120B"),
+        ("nvidia",    "nvidia/nemotron-3.5-super-vl-120b-a12b",      "Nemotron 3.5 Super VL 120B"),
         ("agnes",     "agnes-3.0-flash",                            "Agnes 3.0 Flash"),
     ],
     "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": [

@@ -839,13 +839,6 @@
     </div>
   </div>
 
-  <!-- 技能操作 -->
-  <div class="sidebar-section">
-    <div style="display:flex;gap:4px;flex-direction:column">
-      <button class="btn btn-ghost" onclick="showMemory()">🧠 查看長期記憶</button>
-    </div>
-  </div>
-
   <!-- 對話歷史 -->
   <div class="sidebar-section">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
@@ -1024,22 +1017,6 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('report-view-modal')">關閉</button>
-    </div>
-  </div>
-</div>
-
-<!-- 模態對話框：長期記憶檢視 -->
-<div class="modal" id="memory-modal">
-  <div class="modal-content" style="max-width: 700px;">
-    <div class="modal-header">
-      <span>🧠 長期記憶檢視器</span>
-      <button class="close-btn" onclick="closeModal('memory-modal')">✕</button>
-    </div>
-    <div class="modal-body" id="memory-content" style="max-height: 60vh; overflow-y: auto;">
-      <div style="text-align:center;padding:20px;color:var(--text3)">載入中...</div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('memory-modal')">關閉</button>
     </div>
   </div>
 </div>
@@ -2060,7 +2037,6 @@ function toolIcon(name) {
     web_search:'🔍', fetch_webpage:'📰', run_python:'🐍',
     file_manager:'📁', load_skill:'📚', screenshot:'📷',
     excel_export:'📊', read_image:'🖼️', get_weather:'🌤️',
-    save_memory:'💾', load_memory:'🧠',
   };
   return map[name] || '🔧';
 }
@@ -2476,75 +2452,6 @@ function showToast(msg, type = 'info') {
 function viewReport(mid, filename) {
   const htmlFile = filename.replace(/\.md$/, '.html');
   window.open(`/reports/${mid}/${htmlFile}`, '_blank');
-}
-async function showMemory() {
-  console.log("正在開啟長期記憶檢視器...");
-  openModal('memory-modal');
-  const container = document.getElementById('memory-content');
-  container.innerHTML = `
-    <div style="text-align:center;padding:20px;color:var(--text3)">
-      <div class="dots" style="justify-content:center;margin-bottom:10px"><span></span><span></span><span></span></div>
-      正在從伺服器讀取記憶數據...
-    </div>`;
-  
-  try {
-    // 加入時間戳避免瀏覽器快取
-    const res = await fetch('/api/memory?t=' + Date.now());
-    
-    if (!res.ok) {
-        throw new Error(`伺服器回應錯誤 (HTTP ${res.status})`);
-    }
-    
-    const data = await res.json();
-    console.log("成功取得記憶數據:", data);
-    
-    if (data.error) {
-        throw new Error(data.error);
-    }
-    
-    if (!data.memories || data.memories.length === 0) {
-      container.innerHTML = `
-        <div style="text-align:center;padding:60px 20px;color:var(--text3)">
-          <div style="font-size:40px;margin-bottom:10px;opacity:0.3">🧠</div>
-          <div>目前尚無長期記憶內容。</div>
-          <p style="font-size:11px;margin-top:10px;opacity:0.6">提示：當 AI 發現新規則或修正錯誤時，會自動存入長期記憶。</p>
-          ${data.message ? `<div style="margin-top:20px;padding:10px;background:rgba(192,57,43,.14);border-radius:4px;font-size:11px;color:#ff8f80;border:1px solid rgba(220,80,60,.4)">Debug: ${data.message}</div>` : ''}
-        </div>`;
-      return;
-    }
-    
-    const listHtml = data.memories.map(m => {
-        const content = String(m.content || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        const typeLabel = m.type === 'long' ? '長期保留' : m.type;
-        return `
-          <div class="mission-card" style="border-left: 4px solid var(--accent); margin-bottom: 16px; animation: fadeUp 0.3s ease; box-shadow: var(--shadow);">
-            <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">
-              <span style="font-size: 11px; color: var(--text3); font-family: var(--mono); font-weight: 500;">📅 ${m.time}</span>
-              <span class="status-badge status-enabled" style="font-size: 10px; padding: 2px 8px; background: rgba(46,122,79,.22); color: #63d69a;">${typeLabel}</span>
-            </div>
-            <div style="font-size: 13.5px; color: var(--text); white-space: pre-wrap; line-height: 1.6; background: var(--bg); padding: 12px; border-radius: 6px; border: 1px solid var(--border2);">${content}</div>
-          </div>
-        `;
-    }).join('');
-    
-    container.innerHTML = `
-        <div style="margin-bottom:15px; font-size:12px; color:var(--text3); display:flex; justify-content:space-between; align-items:center;">
-            <span>總計 ${data.count} 筆記憶</span>
-            <button class="btn btn-ghost" style="width:auto; padding:4px 8px; font-size:10px;" onclick="showMemory()">🔄 重新整理</button>
-        </div>
-        ${listHtml}
-    `;
-    
-  } catch (e) {
-    console.error("載入長期記憶失敗:", e);
-    container.innerHTML = `
-      <div style="text-align:center;padding:40px 20px;color:var(--red)">
-        <div style="font-size:30px;margin-bottom:10px">❌</div>
-        <div style="font-weight:600">載入失敗</div>
-        <p style="font-size:12px;margin-top:8px">${e.message}</p>
-        <button class="btn btn-ghost" style="margin-top:20px" onclick="showMemory()">點擊重試</button>
-      </div>`;
-  }
 }
 </script>
 <script>

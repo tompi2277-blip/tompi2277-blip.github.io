@@ -23,8 +23,6 @@ allowed-tools:
 - bash
 - run_python
 - file_manager
-- save_memory
-- load_memory
 metadata:
   version: '1.1'
 ---

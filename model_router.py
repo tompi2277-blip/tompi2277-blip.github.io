@@ -104,12 +104,16 @@ class ModelPerformanceTracker:
         }
 
 
+# 定時任務預設使用的模型（各任務類型未特別指定時共用）
+DEFAULT_MISSION_PROVIDER = "nvidia"
+DEFAULT_MISSION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
 MISSION_TYPE_MODEL_MAP = {
-    "general":  ("agnes", "agnes-3.0-flash"),
-    "news":     ("agnes", "agnes-3.0-flash"),
-    "research": ("agnes", "agnes-3.0-flash"),
-    "analysis": ("agnes", "agnes-3.0-flash"),
-    "log_scan": ("agnes", "agnes-3.0-flash"),
+    "general":  (DEFAULT_MISSION_PROVIDER, DEFAULT_MISSION_MODEL),
+    "news":     (DEFAULT_MISSION_PROVIDER, DEFAULT_MISSION_MODEL),
+    "research": (DEFAULT_MISSION_PROVIDER, DEFAULT_MISSION_MODEL),
+    "analysis": (DEFAULT_MISSION_PROVIDER, DEFAULT_MISSION_MODEL),
+    "log_scan": (DEFAULT_MISSION_PROVIDER, DEFAULT_MISSION_MODEL),
 }
 
 
@@ -126,7 +130,7 @@ class ModelRouter:
         P2: 若映射模型正被配額斷路器阻擋（當日 RPD 用盡），自動改派 gemini-3.5-flash-lite。
         """
         mapped_prov, mapped_model = MISSION_TYPE_MODEL_MAP.get(
-            task_type, ("agnes", "agnes-3.0-flash")
+            task_type, (DEFAULT_MISSION_PROVIDER, DEFAULT_MISSION_MODEL)
         )
         if is_quota_blocked(mapped_prov, mapped_model):
             log.warning(
@@ -151,10 +155,12 @@ class ModelRouter:
         }
 
     def _default_result(self, task_type, provider, model):
-        mapped_prov, mapped_model = MISSION_TYPE_MODEL_MAP.get(task_type, ("agnes", "agnes-3.0-flash"))
+        mapped_prov, mapped_model = MISSION_TYPE_MODEL_MAP.get(
+            task_type, (DEFAULT_MISSION_PROVIDER, DEFAULT_MISSION_MODEL)
+        )
         return {
-            "provider": mapped_prov or provider or "agnes",
-            "model": mapped_model or model or "agnes-3.0-flash",
+            "provider": mapped_prov or provider or DEFAULT_MISSION_PROVIDER,
+            "model": mapped_model or model or DEFAULT_MISSION_MODEL,
             "reason": f"無足夠歷史數據，依任務類型「{task_type}」使用預設",
             "confidence": 0,
             "source": "default",

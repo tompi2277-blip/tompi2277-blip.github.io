@@ -63,19 +63,19 @@ async def lifespan(app_):
     asyncio.create_task(mission_mgr.watchdog_loop())
     log.info("✅ MissionManager scheduler & watchdog 已啟動")
 
-    # ── 記憶治理背景任務 ──
+    # ── 短期記憶治理背景任務 ──
     async def _memory_governance_loop():
         while True:
             await asyncio.sleep(3600)
             try:
-                from memory_manager import governance_prune as _gp
-                result = _gp()
+                from memory_manager import prune_short_memory
+                result = prune_short_memory()
                 if not result.get("skipped"):
-                    log.info(f"[Memory] 背景治理完成: {result}")
+                    log.info(f"[Memory] 短期記憶清理完成: {result}")
             except Exception as e:
-                log.debug(f"[Memory] 背景治理異常: {e}")
+                log.debug(f"[Memory] 短期記憶清理異常: {e}")
     asyncio.create_task(_memory_governance_loop())
-    log.info("✅ 記憶治理背景任務已啟動（每 3600s）")
+    log.info("✅ 短期記憶清理背景任務已啟動（每 3600s）")
 
     # ── MCP Servers（失敗只記 log，不 crash）──
     _mcp_servers = [

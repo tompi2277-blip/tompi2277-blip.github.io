@@ -1,5 +1,4 @@
 from config import TOPICS, SKILLS_DIR, CORE_RULE_FILE
-from memory_manager import save_memory, load_memory, delete_memory
 
 # 瀏覽器工具（Playwright）
 try:
@@ -178,9 +177,6 @@ TOOLS_MAP = {
     "file_manager":    file_manager,
     "load_skill":      load_skill,
     "get_weather":     get_weather,
-    "save_memory":     save_memory,
-    "load_memory":     load_memory,
-    "delete_memory":   delete_memory,
     "screenshot":      screenshot,
     "run_python_file": run_python_file,
     "install_package": install_package,
@@ -350,50 +346,6 @@ TOOLS_SCHEMA = [
                     }
                 },
                 "required": ["action", "path"]
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "save_memory",
-            "description": "存儲用戶偏好、長期背景或對話中需要持久保留的資訊。long 代表長期，short 代表本會話短期記憶。",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "content": {"type": "string", "description": "記憶內容"},
-                    "memory_type": {"type": "string", "enum": ["long", "short", "auto"]}
-                },
-                "required": ["content"]
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "delete_memory",
-            "description": "刪除指定的對話記憶。適用於移除過時或錯誤的長期記憶（例如：用戶已更改偏好、錯誤的日期等）。關鍵字匹配成功即刪除。",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "content_keyword": {"type": "string", "description": "要刪除條目中包含的關鍵字，請確保足夠具體以免誤刪"},
-                    "memory_type": {"type": "string", "enum": ["long", "short"], "default": "long"}
-                },
-                "required": ["content_keyword"]
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "load_memory",
-            "description": "從資料庫中檢索已存儲的對話記憶或用戶背景。",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "memory_type": {"type": "string", "enum": ["long", "short"]}
-                },
-                "required": ["memory_type"]
             }
         }
     },

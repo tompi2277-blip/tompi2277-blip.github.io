@@ -393,7 +393,7 @@ async def chat(request: Request):
                                             try:
                                                 args = json.loads(clean_args)
                                             except Exception:
-                                                _known_fallbacks = {"save_memory": "content", "send_discord": "message"}
+                                                _known_fallbacks = {"send_discord": "message"}
                                                 _key = _known_fallbacks.get(target_tool, "raw_input")
                                                 args = {_key: potential_args}
 

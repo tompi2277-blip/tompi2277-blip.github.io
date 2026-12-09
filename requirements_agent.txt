@@ -88,3 +88,6 @@ six==1.17.0
 # --- 瀏覽器自動化 ---
 playwright>=1.40.0        # 安裝後需執行：playwright install chromium
 psutil>=5.9.0             # 系統監控（system_monitor.py 使用）
+
+# --- Excel 舊格式 (.xls) 讀取 ---
+xlrd==2.0.2               # 僅支援 .xls (BIFF)；.xlsx 請改用 openpyxl
