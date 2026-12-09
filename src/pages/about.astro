@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout title="關於 | 大湯姆的量化投資筆記" description="關於大湯姆的量化投資筆記：專注於台股、美股量化分析、總經環境評分、波動率建模、槓桿數學、REY 指標、GARCH、蒙地卡羅模擬。">
+  <Header slot="header" />
+  
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <article class="prose-custom prose-headings:font-bold prose-headings:text-slate-900 dark:prose-headings:text-white">
+      <h1>關於大湯姆的量化投資筆記</h1>
+      
+      <h2>網站簡介</h2>
+      <p>本站記錄量化投資研究過程與模型框架，專注於以下領域：</p>
+      <ul>
+        <li><strong>波動率建模</strong>：GJR-GARCH(1,1,1)、EGARCH、HAR-RV 等條件異方差模型，捕捉肥尾與非對稱波動</li>
+        <li><strong>槓桿數學</strong>：對數報酬率與簡單報酬率在槓桿下的對稱/不對稱關係、Volatility Drag、幾何報酬率精確定義</li>
+        <li><strong>REY 指標</strong>：Real Earnings Yield（E/P − CPI），結合估值與通膨的實質殖利率，識別市場極值</li>
+        <li><strong>總經環境評分</strong>：通膨、利率、就業、貨幣供給、匯率、大宗商品多因子評分體系</li>
+        <li><strong>LASSO ARX-GARCH</strong>：高維特徵選擇結合波動率模型的預測框架，應用於 EPS、指數預測</li>
+        <li><strong>蒙地卡羅模擬</strong>：雙變量 GARCH 耦合模擬路徑依賴的報酬分布、DCA vs Lump Sum 比較</li>
+        <li><strong>跨市場傳導</strong>：台美股 Granger 因果（MoM/YoY 兩層）、美股波動對台股電子權值的傳導路徑</li>
+        <li><strong>事件驅動分析</strong>：FOMC、財報季、地緣政治、出口管制等關鍵事件的市場影響量化</li>
+      </ul>
+      
+      <h2>資料來源與工具</h2>
+      <ul>
+        <li>資料：Yahoo Finance、FRED、FactSet、Yardeni Research、證交所、主計總處、各大券商研究報告</li>
+        <li>工具：Python (pandas, numpy, statsmodels, arch, scikit-learn)、EViews、R、MATLAB</li>
+        <li>部署：Astro + Tailwind CSS + GitHub Pages</li>
+      </ul>
+      
+      <h2>文章遷移來源</h2>
+      <p>本站文章遷移自 <a href="https://shropi.blogspot.com" target="_blank" rel="noopener" class="text-primary-600 dark:text-primary-400 hover:underline">Blogger 部落格</a>，共 17 篇文章（2026/12/05 ~ 2026/12/08），涵蓋 NVIDIA 聽證會分析、REY 指標研究、槓桿數學推導、GARCH 蒙地卡羅模擬、總經劇本預測、台股事件分析等主題。</p>
+      
+      <h2>免責聲明</h2>
+      <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-6 my-8">
+        <p><strong>⚠️ 重要提醒：</strong>本站所有內容僅供學術研究與個人學習參考，<strong>不構成任何投資建議、買賣推薦或財務規劃</strong>。</p>
+        <p>量化模型基於歷史資料與假設條件，實際市場表現可能顯著偏離模型預測。過往表現不代表未來結果。投資決策請自行判斷風險、諮詢專業顧問，並承擔完整責任。</p>
+        <p>作者不保證資料準確性、完整性或時效性，對因使用本站內容導致的任何損失不負責任。</p>
+      </div>
+      
+      <h2>聯絡方式</h2>
+      <ul>
+        <li>原始部落格：<a href="https://shropi.blogspot.com" target="_blank" rel="noopener" class="text-primary-600 dark:text-primary-400 hover:underline">https://shropi.blogspot.com</a></li>
+        <li>GitHub：<a href="https://github.com/shropi" target="_blank" rel="noopener" class="text-primary-600 dark:text-primary-400 hover:underline">https://github.com/shropi</a></li>
+        <li>RSS 訂閱：<a href="/rss.xml" class="text-primary-600 dark:text-primary-400 hover:underline">/rss.xml</a></li>
+      </ul>
+      
+      <h2>技術架構</h2>
+      <ul>
+        <li><strong>框架</strong>：Astro 4.x（靜態站點生成，零 JS 預設）</li>
+        <li><strong>樣式</strong>：Tailwind CSS 3.x + @tailwindcss/typography</li>
+        <li><strong>數學渲染</strong>：KaTeX（支援 LaTeX 數學公式）</li>
+        <li><strong>代碼高亮</strong>：Shiki（GitHub Dark 主題）</li>
+        <li><strong>部署</strong>：GitHub Actions → GitHub Pages</li>
+        <li><strong>字體</strong>：Inter + Noto Sans TC + JetBrains Mono</li>
+      </ul>
+      
+      <hr />
+      <p class="text-sm text-slate-500 dark:text-slate-400 text-center">
+        最後更新：2026 年 12 月 | 由 Astro 強力驅動 | 部署於 GitHub Pages
+      </p>
+    </article>
+  </div>
+  
+  <Footer slot="footer" />
+</BaseLayout>

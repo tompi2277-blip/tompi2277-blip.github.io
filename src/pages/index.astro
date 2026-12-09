@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PostCard from '../components/PostCard.astro';
+import TagList from '../components/TagList.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('posts');
+const allTags = [...new Set(posts.flatMap(post => post.data.tags))];
+
+// 將 slug 加入 post.data
+const postsWithSlug = posts.map(post => ({
+  ...post.data,
+  slug: `/posts/${post.id.replace('.md', '')}`
+}));
+---
+
+<BaseLayout title="大湯姆的量化投資筆記" description="專注於台股、美股量化分析、總經環境評分、波動率建模（GARCH）、槓桿報酬率數學、REY 指標、LASSO ARX-GARCH 預測模型。記錄投資研究過程，分享模型與思考框架。">
+  <Header slot="header" />
+  
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <!-- Main Content -->
+    <div class="lg:col-span-3 space-y-8">
+      <!-- Hero Section -->
+      <section class="bg-gradient-to-br from-primary-50 via-white to-slate-50 dark:from-slate-900 dark:via-dark-bg dark:to-slate-900 rounded-2xl p-8 md:p-12 border border-slate-200 dark:border-slate-800">
+        <div class="max-w-2xl">
+          <h1 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4 leading-tight">
+            大湯姆的量化投資筆記
+          </h1>
+          <p class="text-lg text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
+            專注於台股、美股量化分析、總經環境評分、波動率建模（GARCH）、槓桿報酬率數學、REY 指標、LASSO ARX-GARCH 預測模型。記錄投資研究過程，分享模型與思考框架。
+          </p>
+          <div class="flex flex-wrap gap-3 text-sm">
+            <span class="px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-full">{posts.length} 篇文章</span>
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full">{allTags.length} 標籤</span>
+            <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">量化研究</span>
+            <span class="px-3 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full">風險管理</span>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Latest Posts -->
+      <section>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">最新文章</h2>
+          <a href="/posts" class="text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline">查看全部 →</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {postsWithSlug.slice(0, 5).map(post => <PostCard {...post} />)}
+        </div>
+      </section>
+      
+      <!-- Featured Topics -->
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">核心研究主題</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { title: "REY 指標", desc: "本益比×通膨的實質殖利率，識別市場估值極值", icon: "📊", color: "primary" },
+            { title: "GARCH 波動率", desc: "GJR-GARCH(1,1,1) 捕捉肥尾與非對稱波動", icon: "📈", color: "blue" },
+            { title: "槓桿數學", desc: "對數 vs 簡單報酬率的對稱與不對稱關係", icon: "⚖️", color: "green" },
+            { title: "LASSO ARX-GARCH", desc: "高維特徵選擇結合波動率模型的預測框架", icon: "🔮", color: "purple" },
+            { title: "總經環境評分", desc: "通膨、利率、就業、貨幣供給多因子評分體系", icon: "🌍", color: "orange" },
+            { title: "蒙地卡羅模擬", desc: "雙變量 GARCH 耦合模擬路徑依賴的報酬分布", icon: "🎲", color: "pink" },
+            { title: "事件驅動分析", desc: "FOMC、財報、地緣政治等關鍵事件的市場影響", icon: "📅", color: "red" },
+            { title: "台美股連動", desc: "跨市場 Granger 因果與傳導路徑量化分析", icon: "🔗", color: "indigo" },
+          ].map(topic => (
+            <div class="bg-white dark:bg-dark-card rounded-xl border border-slate-200 dark:border-slate-700 p-6 hover:border-primary-500/50 dark:hover:border-primary-500/50 transition-all duration-300 group">
+              <div class="text-3xl mb-3">{topic.icon}</div>
+              <h3 class="font-semibold text-slate-900 dark:text-white mb-1 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">{topic.title}</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">{topic.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+    
+    <!-- Sidebar -->
+    <aside class="lg:col-span-1">
+      <TagList tags={allTags} />
+      
+      <!-- About Card -->
+      <div class="mt-8 bg-white dark:bg-dark-card rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">關於作者</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
+          大湯姆，量化投資研究者。專長於波動率建模、槓桿數學、總經環境分析與跨市場傳導機制。本站記錄研究過程與模型框架，不構成投資建議。
+        </p>
+        <div class="flex gap-3">
+          <a href="https://shropi.blogspot.com" target="_blank" rel="noopener" class="flex-1 text-center px-3 py-2 text-sm font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">原始 Blogger</a>
+          <a href="https://github.com/tompi2277-blip" target="_blank" rel="noopener" class="flex-1 text-center px-3 py-2 text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">GitHub</a>
+        </div>
+      </div>
+      
+      <!-- Disclaimer -->
+      <div class="mt-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+        <p class="text-xs text-amber-800 dark:text-amber-300">
+          ⚠️ <strong>免責聲明：</strong>本站內容僅供研究參考，不構成投資建議。投資決策請自行判斷風險。
+        </p>
+      </div>
+    </aside>
+  </div>
+  
+  <Footer slot="footer" />
+</BaseLayout>
