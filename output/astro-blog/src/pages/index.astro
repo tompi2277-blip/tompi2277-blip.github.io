@@ -8,6 +8,12 @@ import { getCollection } from 'astro:content';
 
 const posts = await getCollection('posts');
 const allTags = [...new Set(posts.flatMap(post => post.data.tags))];
+
+// 將 slug 加入 post.data
+const postsWithSlug = posts.map(post => ({
+  ...post.data,
+  slug: `/posts/${post.id.replace('.md', '')}`
+}));
 ---
 
 <BaseLayout title="大湯姆的量化投資筆記" description="專注於台股、美股量化分析、總經環境評分、波動率建模（GARCH）、槓桿報酬率數學、REY 指標、LASSO ARX-GARCH 預測模型。記錄投資研究過程，分享模型與思考框架。">
@@ -41,7 +47,7 @@ const allTags = [...new Set(posts.flatMap(post => post.data.tags))];
           <a href="/posts" class="text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline">查看全部 →</a>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {posts.slice(0, 5).map(post => <PostCard {...post.data} />)}
+          {postsWithSlug.slice(0, 5).map(post => <PostCard {...post} />)}
         </div>
       </section>
       
