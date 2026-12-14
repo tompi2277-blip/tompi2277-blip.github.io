@@ -1,4 +1,4 @@
-"""
+﻿"""
 model_router.py
 P2: 追蹤 (task_type, provider, model) 表現
 P3: 根據歷史數據自動選最佳模型
@@ -106,7 +106,7 @@ class ModelPerformanceTracker:
 
 # 定時任務預設使用的模型（各任務類型未特別指定時共用）
 DEFAULT_MISSION_PROVIDER = "nvidia"
-DEFAULT_MISSION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+DEFAULT_MISSION_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 
 MISSION_TYPE_MODEL_MAP = {
     "general":  (DEFAULT_MISSION_PROVIDER, DEFAULT_MISSION_MODEL),

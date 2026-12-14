@@ -1,6 +1,7 @@
 import os
 import re
 import json
+import html
 import asyncio
 import markdown2
 from datetime import datetime
@@ -23,6 +24,59 @@ from error_types import ErrorCategory, ErrorInfo
 from run_trace import RunTracer
 from checkpoint import CheckpointManager
 MISSIONS_OUTPUT_DIR = os.path.join(BASE_DIR, "output", "missions")
+
+# ── 報告頁數學式保護 ──
+# markdown2 會把公式裡的 * _ | 當成 Markdown 語法，先把數學段落抽成佔位符，
+# 轉成 HTML 後再換成 <span class="math-tex">，由報告頁的 KaTeX 負責渲染。
+_MATH_RE = re.compile(
+    r'(\$\$[\s\S]+?\$\$)'
+    r'|(\\\[[\s\S]+?\\\])'
+    r'|(\\\([\s\S]+?\\\))'
+    r'|((?<![\\$])\$(?!\s)[^\n$]+?(?<!\s)\$(?!\d))'
+)
+_FENCE_RE = re.compile(r'(```[\s\S]*?```|`[^`\n]+`)')
+_MATH_PLACEHOLDER = 'KATEXMATHPLACEHOLDER{}END'
+
+
+def _protect_math(content):
+    """抽出數學段落 → 回傳 (佔位符內容, [{tex, display}, ...])。"""
+    store = []
+
+    def repl(m):
+        raw = m.group(0)
+        display = raw.startswith('$$') or raw.startswith('\\[')
+        if display:
+            tex = raw[2:-2]
+        elif raw.startswith('\\('):
+            tex = raw[2:-2]
+        else:
+            tex = raw[1:-1]
+        tex = tex.strip()
+        # KaTeX 不支援 align 環境，改用 aligned
+        tex = re.sub(r'\\begin\{(?:align|alignat|flalign)\*?\}', r'\\begin{aligned}', tex)
+        tex = re.sub(r'\\end\{(?:align|alignat|flalign)\*?\}', r'\\end{aligned}', tex)
+        store.append({'tex': tex, 'display': display})
+        return _MATH_PLACEHOLDER.format(len(store) - 1)
+
+    # 只處理 fenced code block 之外的部分
+    parts = _FENCE_RE.split(content)
+    for i, part in enumerate(parts):
+        if i % 2 == 0:
+            parts[i] = _MATH_RE.sub(repl, part)
+    return ''.join(parts), store
+
+
+def _restore_math(html_body, store):
+    """把佔位符換成 math-tex span，交由前端 KaTeX 渲染。"""
+    for i, item in enumerate(store):
+        display = '1' if item['display'] else '0'
+        span = (
+            f'<span class="math-tex" data-display="{display}">'
+            f'{html.escape(item["tex"])}</span>'
+        )
+        html_body = html_body.replace(_MATH_PLACEHOLDER.format(i), span)
+    return html_body
+
 
 # 發布類動作視為等價：任務要求 create_post 時，成功 update_post 也算完成
 _PUBLISH_ACTIONS = {"create_post", "update_post"}
@@ -120,7 +174,9 @@ class MissionTaskRunner:
 
         html_path = os.path.join(folder, f"{stem}.html")
         title_text = f"{title_prefix}: {topic}"
-        html_body = markdown2.markdown(content, extras=["fenced-code-blocks", "tables", "header-ids", "strike", "task-list"])
+        protected_content, math_store = _protect_math(content)
+        html_body = markdown2.markdown(protected_content, extras=["fenced-code-blocks", "tables", "header-ids", "strike", "task-list"])
+        html_body = _restore_math(html_body, math_store)
         template = _load_report_template()
         html = template.replace("__TITLE__", title_text)
         html = html.replace("__DATE__", datetime.now().strftime('%Y-%m-%d %H:%M'))

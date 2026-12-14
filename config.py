@@ -75,12 +75,15 @@ ALLOWED_IMPORTS = [
     "altair",         # 宣告式圖表
     # 金融
     "yfinance",       # 金融數據
+    "fredapi",        # FRED 宏觀資料（USECO_DATA 維護）
+    "tvDatafeed",     # TradingView 資料（BCOM 第一層；套件名 tvdatafeed-enhanced）
     "arch",           # GARCH 模型
     "statsmodels",    # 統計模型
     "patsy",          # 統計公式
     # 機器學習
     "sklearn",        # 機器學習
     "scikit-learn",   # sklearn 套件名稱
+    "xgboost",        # US Recession ML Pipeline 核心模型
     "tensorflow",     # 深度學習
     "torch",          # PyTorch
     # 檔案與資料處理

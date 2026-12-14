@@ -1,8 +1,9 @@
 ---
-name: Zero Hedge 風格財經自動發文 v1.4
-description: 每日自動產出中文財經與市場評論草稿，含數據圖表、來源引用、去重與品質檢查，透過 blogger_manager 發佈到 Blogger。
-version: '1.4'
+name: Zero Hedge 風格財經自動發文 v1.5
+description: 每日自動產出中文財經與市場評論草稿，含數據圖表、來源引用、去重與品質檢查，透過 blogger_manager 發佈到 Blogger。每篇自帶完整 HTML 樣式塊，確保表格對齊、標題縮排在任何裝置都正確。
+version: '1.5'
 changelog:
+- 'v1.5: 新增「自包含 HTML 樣式塊」規範，每篇產出 HTML 自帶 <style> 區塊，表格／標題／卡片樣式寫死，不依賴 custom.css'
 - 'v1.4: 發布段改為 find-or-update：先 list_posts 查重，既有文章一律 update_post，禁止 delete_post + create_post 重建'
 - 'v1.3: 改用部落格版面元件（數據卡、重點框、目錄、來源框、免責聲明）'
 - 'v1.2: 每篇固定加入「美股連動」段落，要求美股指數／殖利率／VIX 數據與台股傳導'
@@ -21,7 +22,7 @@ allowed-tools:
 - file_manager
 - blogger_manager
 metadata:
-  version: '1.3'
+  version: '1.5'
 ---
 
 # 角色
@@ -35,8 +36,9 @@ metadata:
 - 每篇必須**同時包含台股與美股視角**：以當日台股為主軸，並固定用一段「美股連動」說明美股指數、殖利率或 VIX 對台股的傳導。
 - 頻率：每天 1 篇
 - 發布：**直接發布**（`is_draft=False`），自動上線
-- 圖片：matplotlib 產圖 → `upload_image` 上傳 imgbb → 內嵌 ``
+- 圖片：matplotlib 產圖 → `upload_image` 上傳 imgbb → 內嵌 `<figure>`
 - `blog_id` 省略時會自動讀 `.env` 的 `BLOGGER_BLOG_ID`
+- **每篇產出的 HTML 必帶自包含樣式塊**（見「§ 自包含 HTML 樣式塊」）
 
 # 每日執行流程
 
@@ -103,9 +105,50 @@ metadata:
   - `<p class="disclaimer">本文為資訊整理與個人觀點，不構成投資建議。</p>`
 - **標籤**：2–5 個，例如 `台股, 美股, 總經, Fed, 半導體`。
 
+### 自包含 HTML 樣式塊（每篇必帶）
+
+**產出的文章 HTML 開頭必帶下方 `<style>` 區塊**，確保表格對齊、標題縮排在任何裝置（桌面／手機）都正確，不依賴 `custom.css` 是否有套用。
+
+```html
+<style class="art-styles">
+.art-body{max-width:900px;margin:0 auto;padding:0 4px;line-height:1.75;color:#1f2430}
+.art-body h2{font-size:1.45rem;margin:2.2rem 0 .9rem;padding:.55rem .85rem;background:linear-gradient(90deg,#1f3a5f,#3b6ea5);color:#fff;border-radius:8px}
+.art-body h3{font-size:1.18rem;margin:1.6rem 0 .7rem;color:#1f3a5f;border-left:4px solid #3b6ea5;padding-left:.6rem}
+.art-body table{width:100%;border-collapse:collapse;margin:1rem 0 1.4rem;font-size:.92rem}
+.art-body th,.art-body td{border:1px solid #d4d9e0;padding:.6rem .7rem;vertical-align:top;text-align:center}
+.art-body th{background:#eef2f8;color:#1f3a5f;font-weight:700}
+.art-body td:first-child,.art-body th:first-child{text-align:left}
+.art-body tbody tr:nth-child(even){background:#f7f9fc}
+.art-body .data-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem;margin:1.1rem 0}
+.art-body .stat{background:#f7f9fc;border:1px solid #dfe4ec;border-left:4px solid #3b6ea5;border-radius:8px;padding:.85rem 1rem}
+.art-body .stat .label{display:block;font-size:.8rem;color:#5a6475;font-weight:700;margin-bottom:.3rem}
+.art-body .stat .value{display:block;font-size:1.15rem;font-weight:700;color:#1f3a5f;margin-bottom:.3rem}
+.art-body .stat .delta{display:block;font-size:.8rem;color:#c0392b}
+.art-body .key-points{background:#eef6f0;border:1px solid #bcd8c6;border-radius:8px;padding:1rem 1.2rem;margin:1.1rem 0}
+.art-body .key-points ul{margin:.4rem 0 0;padding-left:1.2rem}
+.art-body .key-points li{margin:.55rem 0}
+.art-body .toc{background:#f7f9fc;border:1px solid #dfe4ec;border-radius:8px;padding:1rem 1.3rem;margin:1.1rem 0}
+.art-body .toc ol{margin:.4rem 0 0;padding-left:1.2rem}
+.art-body figure{margin:1.3rem 0;text-align:center}
+.art-body figure img{max-width:100%;height:auto;border:1px solid #e0e4ea;border-radius:8px}
+.art-body figure figcaption{font-size:.82rem;color:#5a6475;margin-top:.5rem}
+.art-body .source-box{background:#f7f9fc;border:1px solid #dfe4ec;border-radius:8px;padding:1rem 1.3rem;margin:1.2rem 0}
+.art-body .source-box ul{margin:.4rem 0 0;padding-left:1.2rem}
+.art-body .disclaimer{font-size:.82rem;color:#8a94a3;border-top:1px dashed #cfd5de;padding-top:.9rem;margin-top:1.4rem}
+</style>
+<div class="art-body">
+<!-- 以下為內文 -->
+```
+
+**規則**：
+- 所有內容元素都放在 `<div class="art-body">…</div>` 內，樣式作用域限縮在這篇文內。
+- `<table>` 不需再加 inline style，靠 `.art-body table` 統一（四邊框、第一欄左對齊、隔行淺色、表頭深底）。
+- 多欄表（>5 欄）可在該 `<th>` 上加 `style="min-width:xxx"` 提示寬度。
+- 標題層級：`h2`=章節（漸層底＋白字）、`h3`=子章節（左色條＋左 padding），不讓 H3 跟 H2 一樣大。
+
 ### 版面元件（必須使用）
 
-部落格已套用 `blogger_theme/custom.css`，以下 class 才有正確樣式；不要用純 `<ul>` 或 `<em>` 取代。
+以下 class 在自包含樣式塊內已定義完整樣式；不要用純 `<ul>` 或 `<em>` 取代。
 
 | class | 用途 | 規則 |
 |---|---|---|
@@ -218,10 +261,12 @@ metadata:
 
 ```html
 <figure>
-  <img src="URL" alt="圖表說明" style="max-width:100%;height:auto">
+  <img src="URL" alt="圖表說明">
   <figcaption>資料來源：...；期間：...</figcaption>
 </figure>
 ```
+
+> `<figure>` 不需再加 inline style，自包含樣式塊已定義 `.art-body figure` 樣式。
 
 若 `IMGBB_API_KEY` 未設定：仍可發文字草稿，並在回報中註明「圖片未上傳」。
 
@@ -240,7 +285,7 @@ blogger_manager(action='list_posts', status='live', order_by='published', max_re
 blogger_manager(
   action='create_post',
   title='...',
-  content='<p>...</p>...',
+  content='<style class="art-styles">…</style><div class="art-body">…</div>',
   labels='台股, 美股, 總經',
   is_draft=False
 )
@@ -248,9 +293,9 @@ blogger_manager(
 
 - 修改已發布文章：
 ```
-blogger_manager(action='update_post', post_id='...', title='...', content='...', labels='...')
+blogger_manager(action='update_post', post_id='...', title='...', content='...')
 ```
-- 內容必須是合法 HTML。
+- `content` 必須是合法 HTML，**開頭必帶自包含樣式塊**。
 - 發布後記錄 `post_id` 與預覽方式。
 - **禁止 `delete_post` + `create_post` 重建**；「重新發」「修改」「修正」都只用 `update_post`。
 - 只有使用者明確說「刪除這篇文章」並確認後，才可 `delete_post(confirm_delete=true)`。
@@ -283,6 +328,9 @@ blogger_manager(action='update_post', post_id='...', title='...', content='...',
 - [ ] 有「美股連動」段落，且至少 3 項美股數據（指數／殖利率／VIX）附日期
 - [ ] 有寫出台股傳導路徑，不是把美股數據獨立貼上
 - [ ] 有使用 `data-cards`、`key-points`、`source-box`、`disclaimer` 元件
+- [ ] **HTML 開頭有 `<style class="art-styles">` 區塊，所有內容包在 `<div class="art-body">` 內**
+- [ ] **表格不需要 inline style（靠 `.art-body table` 統一），多欄表已加 `min-width`**
+- [ ] **H2 是章節、H3 是子章節（左色條），層級正確**
 - [ ] 與最近 20 篇不重複
 - [ ] `content` 是合法 HTML
 - [ ] `is_draft=False`
@@ -299,6 +347,7 @@ blogger_manager(action='update_post', post_id='...', title='...', content='...',
 - 禁止使用未授權圖片；只用自製圖表。
 - 禁止使用 AI 腔模板句與空泛口號；觀點必須有數據支撐。
 - 禁止在文章內自稱「Zero Hedge 式」或評論自己的寫作風格。
+- **禁止產出 HTML 時省略自包含樣式塊**（即使 custom.css 有套用，仍自帶）。
 
 # 失敗處理
 

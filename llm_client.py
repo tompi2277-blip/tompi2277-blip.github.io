@@ -368,7 +368,7 @@ def _build_api_params(provider: str, model: str, sanitized_messages: list,
     # max_completion_tokens。注意：v1beta/openai/ 只吃標準 OpenAI 欄位，禁止塞自訂
     # extra_body（如 google.thinking_config 會直接 400 Unknown name "google"），
     # thinking 控制沿用既有的 /no_thinking system 指令。
-    # 適用 gemini-3.5-flash-lite / gemini-3.8-flash 共用。
+    # 適用 gemini-4-hydrogen / gemini-3.5-flash-lite / gemini-3.8-flash 共用。
     if provider == "gemini":
         api_params.pop("max_tokens", None)
         api_params["max_completion_tokens"] = max_tokens

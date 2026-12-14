@@ -48,8 +48,9 @@ PROVIDER_REGISTRY: dict[str, dict] = {
         "label":          "Google Gemini",
         "api_key":        lambda: os.getenv("GEMINI_API_KEY", ""),
         "base_url":       "https://generativelanguage.googleapis.com/v1beta/openai/",
-        "default_model":  "gemini-3.8-flash",
+        "default_model":  "gemini-4-hydrogen",
         "models": [
+            "gemini-4-hydrogen",
             "gemini-3.5-flash-lite",
             "gemini-3.8-flash"
         ],
@@ -63,14 +64,20 @@ PROVIDER_REGISTRY: dict[str, dict] = {
         # ── 推理模式 ──────────────────────────────────────────────────
         # provider 層預設 toggle，由模型層覆蓋各別設定
         "reasoning_mode": "toggle",
+        # 切到 Gemini 時預設推理強度（Hydrogen 思考無法關閉，low 為最低檔）
+        "default_reasoning_effort": "low",
         # 關閉推理時注入 system prompt 指令（抑制 Gemini 輸出 <think> 區塊）
         "no_thinking_instruction": "/no_thinking",
         # 模型層推理模式（覆蓋 provider 層預設值）
         "model_reasoning_modes": {
+            # Hydrogen 支援 thinking_level low/medium/high（預設 high），不可關閉；
+            # reasoning_effort=none 會被忽略，故以 effort 模式讓 UI 可調低/中/高。
+            "gemini-4-hydrogen":             "effort",
             "gemini-3.5-flash-lite":         "none",
             "gemini-3.8-flash":              "none",
         },
         "model_context_sizes": {
+            "gemini-4-hydrogen":             1048576,
             "gemini-3.5-flash-lite":         1048576,
             "gemini-3.8-flash":              1048576,
         },
@@ -219,6 +226,45 @@ PROVIDER_REGISTRY: dict[str, dict] = {
             "IFM/K2-Horizon-375B-A23B": "effort",
         },
     },
+    # ── SEA-LION (AI Singapore) ──
+    # API Key 申請：https://playground.sea-lion.ai/key-manager
+    # 規格參考：https://docs.sea-lion.ai/models/
+    # 實際可用模型以 /v1/models 為準（需帶 API Key）：
+    #   curl https://api.sea-lion.ai/v1/models -H "Authorization: Bearer $SEA_LION_API_KEY"
+    # 免費試用額度有限，且每分鐘 10 次請求（2026-06 起）。
+    "sealion": {
+        "label":          "SEA-LION (AI Singapore)",
+        "api_key":        lambda: os.getenv("SEA_LION_API_KEY", ""),
+        "base_url":       "https://api.sea-lion.ai/v1",
+        "default_model":  "aisingapore/Qwen-SEA-LION-v4.5-27B-IT",
+        "models": [
+            "aisingapore/Qwen-SEA-LION-v4.5-27B-IT",   # 262K，通用／工具呼叫主力
+            "aisingapore/Qwen-SEA-LION-v4-32B-IT",     # 128K
+            "aisingapore/Qwen-SEA-LION-v5-397B-A17B-Plus-NVFP4",  # 262K，推理預設關閉
+            "aisingapore/Nemotron-SEA-LION-v4.8-120B-A12B",       # 262K，推理預設關閉
+        ],
+        "model_context_sizes": {
+            "aisingapore/Qwen-SEA-LION-v4.5-27B-IT":  262144,
+            "aisingapore/Qwen-SEA-LION-v4-32B-IT":    131072,
+            "aisingapore/Qwen-SEA-LION-v5-397B-A17B-Plus-NVFP4": 262144,
+            "aisingapore/Nemotron-SEA-LION-v4.8-120B-A12B": 262144,
+        },
+        "is_local":       False,
+        "max_output_tokens": 16384,
+        "allow_model_selection": True,
+        "stream_options": True,
+        "supports_top_k": False,
+        "supports_chat_template_thinking": False,
+        "context_size_from_lm": False,
+        # ── 推理模式 ──────────────────────────────────────────────────
+        "reasoning_mode": "none",
+        "model_reasoning_modes": {
+            "aisingapore/Qwen-SEA-LION-v4.5-27B-IT":  "none",
+            "aisingapore/Qwen-SEA-LION-v4-32B-IT":    "none",
+            "aisingapore/Qwen-SEA-LION-v5-397B-A17B-Plus-NVFP4": "none",
+            "aisingapore/Nemotron-SEA-LION-v4.8-120B-A12B":      "none",
+        },
+    },
 }
 
 def get_public_registry() -> dict:
@@ -358,7 +404,12 @@ def get_sync_client(provider: str) -> OpenAI:
 FAILOVER_CHAIN: dict[str, list[tuple[str, str, str]]] = {
     # ── Gemini 系列 ──
     # P0+P1: gemini 配額爆掉（FreeTier 20 RPD）時不再原地重試，
-    # 3.8 → 3.5-flash-lite（不同配額桶）→ agnes-3.0-flash（使用者指定備援）
+    # 4-hydrogen → 3.8 → 3.5-flash-lite（不同配額桶）→ agnes-3.0-flash（使用者指定備援）
+    "gemini/gemini-4-hydrogen": [
+        ("gemini",    "gemini-3.8-flash",                           "Gemini 3.8 Flash"),
+        ("gemini",    "gemini-3.5-flash-lite",                      "Gemini 3.5 Flash-Lite"),
+        ("agnes",     "agnes-3.0-flash",                            "Agnes 3.0 Flash"),
+    ],
     "gemini/gemini-3.5-flash-lite": [
         ("agnes",     "agnes-3.0-flash",                            "Agnes 3.0 Flash"),
     ],

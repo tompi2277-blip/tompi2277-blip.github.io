@@ -150,6 +150,11 @@ class SessionManager:
                 "5. 任務保護：若偵測到工具錯誤，立即換用備用工具繼續，不得向用戶請示。\n"
                 "6. 搜尋工具預算限制（系統程式碼強制上限）：web_search 最多 12 次、read_rss 最多 6 次、fetch_webpage 最多 16 次。超過上限將被系統硬性攔截，請精準搜尋並善用已獲取的資訊，禁止無止盡連續搜尋。\n\n"
             )
+
+        full_prompt += (
+            "【🧮 數學公式格式】輸出數學式時一律使用 LaTeX：行內用 $...$、獨立區塊用 $$...$$。"
+            "不要使用 \\(...\\) 或 \\[...\\]，也不要將公式包在 code block 或表格單元格內。\n\n"
+        )
         
         if os.path.exists(SKILLS_DIR):
             all_skills = []
