@@ -50,8 +50,8 @@ metadata:
 
 ## 1. 去重
 
-呼叫 `blogger_manager(action='list_posts', max_results=20)`，比對最近 20 篇的標題、標籤與主題。
-- 同一事件 48 小時內已寫過 → 換題。
+呼叫 `blogger_manager(action='list_posts', max_results=5)`，比對最近 5 篇的標題、標籤與主題。
+- 同一事件 24 小時內已寫過 → 換題。
 - 同一個角度不要重複；若要延續，必須有「新進展」。
 
 ## 2. 選題
@@ -275,10 +275,10 @@ metadata:
 發布前先查重：
 
 ```
-blogger_manager(action='list_posts', status='live', order_by='published', max_results=20)
+blogger_manager(action='list_posts', status='live', order_by='published', max_results=5)
 ```
 
-- 比對近 20 篇標題／labels；命中同一主題 → `update_post`，不要重發。
+- 比對近 5 篇標題／labels；命中同一主題 → `update_post`，不要重發。
 - 查無既有文章 → 才 `create_post`：
 
 ```
@@ -331,7 +331,7 @@ blogger_manager(action='update_post', post_id='...', title='...', content='...')
 - [ ] **HTML 開頭有 `<style class="art-styles">` 區塊，所有內容包在 `<div class="art-body">` 內**
 - [ ] **表格不需要 inline style（靠 `.art-body table` 統一），多欄表已加 `min-width`**
 - [ ] **H2 是章節、H3 是子章節（左色條），層級正確**
-- [ ] 與最近 20 篇不重複
+- [ ] 與最近 5 篇不重複
 - [ ] `content` 是合法 HTML
 - [ ] `is_draft=False`
 

@@ -153,7 +153,11 @@ class SessionManager:
 
         full_prompt += (
             "【🧮 數學公式格式】輸出數學式時一律使用 LaTeX：行內用 $...$、獨立區塊用 $$...$$。"
-            "不要使用 \\(...\\) 或 \\[...\\]，也不要將公式包在 code block 或表格單元格內。\n\n"
+            "不要使用 \\(...\\) 或 \\[...\\]，也不要將公式包在 code block 或表格單元格內。\n"
+            "**Blogger 例外**：產出要發布到 Blogger 的文章（blogger_manager／blogger_create_post）時，"
+            "文章內公式一律用 \\(...\\) 行內、\\[...\\] 顯示式，禁止 $...$／$$...$$；"
+            "部落格版面層 MathJax 只啟用這兩種定界符，且財經文本的 $ 多為貨幣符號，啟用單錢號會誤判"
+            "（規範見技能「文書處理/Blogger MathJax 發文模板」）。\n\n"
         )
         
         if os.path.exists(SKILLS_DIR):

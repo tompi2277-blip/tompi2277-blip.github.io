@@ -94,6 +94,11 @@ async def lifespan(app_):
             "command": sys.executable,
             "args": [os.path.join(BASE_DIR, "mcp_servers", "browser_mcp_server.py")],
         },
+        {
+            "name": "blogger_tools",
+            "command": sys.executable,
+            "args": [os.path.join(BASE_DIR, "mcp_servers", "blogger_mcp_server.py")],
+        },
     ]
     for srv in _mcp_servers:
         try:

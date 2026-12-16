@@ -1,0 +1,34 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // 專案級 OpenCode 設定：註冊與 agent 平台（app.py）同一批 MCP server
+  // 工具命名：Code Mode 為 tools.<server>.<tool>，如 tools.blogger_tools.blogger_status({})
+  // protocol=legacy：本專案 MCP server 為 2024-11-05 握手，略過 2026-07-28 探測
+  "mcp": {
+    "servers": {
+      "blogger_tools": {
+        "type": "local",
+        "protocol": "legacy",
+        "command": [
+          "C:\\Users\\shrop\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "C:\\Users\\shrop\\ai_work\\ai_autoagent\\mcp_servers\\blogger_mcp_server.py"
+        ],
+        "environment": {
+          "PYTHONIOENCODING": "utf-8",
+          "PYTHONUTF8": "1"
+        }
+      },
+      "web_tools": {
+        "type": "local",
+        "protocol": "legacy",
+        "command": [
+          "C:\\Users\\shrop\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "C:\\Users\\shrop\\ai_work\\ai_autoagent\\mcp_servers\\web_mcp_server.py"
+        ],
+        "environment": {
+          "PYTHONIOENCODING": "utf-8",
+          "PYTHONUTF8": "1"
+        }
+      }
+    }
+  }
+}
